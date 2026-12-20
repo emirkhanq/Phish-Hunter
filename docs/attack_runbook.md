@@ -11,14 +11,17 @@ Use only synthetic credentials. Do not expose the cloned page outside the VM.
 
 ## Step 1 — Start the DVWA target (Docker)
 
+A working DVWA (with its MariaDB) already runs via Docker Compose on port
+**4280** (containers `dvwa-dvwa-1` + `dvwa-db-1`). Make sure it is up:
+
 ```bash
-sudo systemctl start docker                      # if the daemon is not running
-sudo docker run -d --name dvwa -p 127.0.0.1:8080:80 ghcr.io/digininja/dvwa:latest
+sudo systemctl start docker          # if the daemon is not running
+sudo docker ps | grep dvwa           # dvwa-dvwa-1 should be on 127.0.0.1:4280
 ```
 
-Open `http://127.0.0.1:8080` in the VM's browser. Log in with `admin` /
+Open `http://127.0.0.1:4280` in the VM's browser. Log in with `admin` /
 `password`, then click **Create / Reset Database** if prompted. The login page is
-at `http://127.0.0.1:8080/login.php` — this is the page we clone.
+at `http://127.0.0.1:4280/login.php` — this is the page we clone.
 
 📸 **02_lab**: screenshot the running DVWA login page in the browser (address bar
 + page visible, with date/time).
@@ -41,7 +44,7 @@ Choose these menu options in order:
 4. `2` → **Site Cloner**
 5. *IP address for the POST back in Harvester/Tabnabbing:* `192.168.0.107`
    (the VM's own address)
-6. *Enter the URL to clone:* `http://127.0.0.1:8080/login.php`
+6. *Enter the URL to clone:* `http://127.0.0.1:4280/login.php`
 
 SET now hosts a look-alike page on `http://192.168.0.107` and waits for input.
 
@@ -59,7 +62,7 @@ SET prints the captured username/password in its terminal. These are synthetic
 and will be deleted after grading.
 
 📸 **04_original_vs_clone**: one screenshot (or two side by side) showing the real
-DVWA login (`127.0.0.1:8080/login.php`) next to the SET clone (`192.168.0.107`) —
+DVWA login (`127.0.0.1:4280/login.php`) next to the SET clone (`192.168.0.107`) —
 they should look identical.
 
 ---
@@ -77,7 +80,7 @@ Then look for three things (Claude can help read this file and fill the table):
 | Signal | What to look for in the clone |
 |--------|-------------------------------|
 | **Form action** | The `<form action=...>` no longer posts to DVWA; it posts back to the attacker (SET at `192.168.0.107`). |
-| **External resources** | CSS/JS/images still loaded from the original origin (`127.0.0.1:8080`) instead of the page's own host — a tell-tale of a clone. |
+| **External resources** | CSS/JS/images still loaded from the original origin (`127.0.0.1:4280`) instead of the page's own host — a tell-tale of a clone. |
 | **Missing TLS** | The clone is served over plain `http://` with no certificate, while a real login should be `https://`. |
 
 📸 **05_form_action**: screenshot the clone's HTML (e.g. `view-source:` in the

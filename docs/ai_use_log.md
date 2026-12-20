@@ -15,3 +15,4 @@ explain any line of the submitted code.
 | 2026-12-20 | Emirkhan | Scaffolded the `ml/` collection, feature and training pipeline, reusing the existing `backend/` feature extractors. |
 | 2026-12-20 | Emirkhan | Spotted and removed a feature leak (raw `https` scheme was an artifact of how legitimate vs phishing URLs were built); validated the full pipeline end-to-end on a small sample. |
 | 2026-12-20 | Azimbay | Gathered lab facts (VM address, tool versions) and drafted the scope statement and the SET/DVWA attack runbook for review. |
+| 2026-12-20 | Azimbay | Fetched the SET-cloned login page and wrote the clone analysis (form action, external resources, missing TLS) comparing it with the original DVWA page. |
