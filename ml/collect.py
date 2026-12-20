@@ -260,13 +260,19 @@ def collect_enrich():
     fields = ["url", "registered_domain", "domain_age_days", "has_whois",
               "cert_issuer", "cert_days_to_expiry", "has_valid_cert"]
 
+    whois_cache = {}   # registered_domain -> (age_days, had_whois); many phishing
+                       # URLs share one domain (e.g. pages.dev), so look it up once.
+
     with open(DOMAIN_FEATURES, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for i, url in enumerate(urls, 1):
             host = (url.split("//", 1)[-1].split("/", 1)[0]).split(":")[0].lower()
             registered = _EXTRACT(host).top_domain_under_public_suffix or host
-            age, had_whois = _domain_age_days(registered)
+            if registered not in whois_cache:
+                whois_cache[registered] = _domain_age_days(registered)
+                time.sleep(THROTTLE_SECONDS)   # throttle only real lookups
+            age, had_whois = whois_cache[registered]
             issuer, expiry_days, has_cert = _cert_info(host)
             writer.writerow({
                 "url": url,
