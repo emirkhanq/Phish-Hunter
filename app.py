@@ -1,7 +1,7 @@
 
 import socket
 import ipaddress
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 
 import requests
 from flask import Flask, jsonify, render_template, request
@@ -51,44 +51,60 @@ def validate_url(url):
     return parsed
 
 
-def fetch_html(url):
-    """Download a limited amount of HTML without following redirects."""
+MAX_REDIRECTS = 5
 
-    validate_url(url)
+
+def fetch_html(url):
+    """Download limited HTML, following redirects safely (each hop is validated)."""
 
     session = requests.Session()
     session.trust_env = False
 
-    with session.get(
-        url,
-        timeout=REQUEST_TIMEOUT,
-        allow_redirects=False,
-        stream=True,
-        headers={"User-Agent": "Phish-Hunter/1.0"}
-    ) as response:
+    current_url = url
 
-        if response.is_redirect:
-            raise ValueError("Website redirects are not followed.")
+    for _ in range(MAX_REDIRECTS + 1):
+        validate_url(current_url)
 
-        response.raise_for_status()
+        with session.get(
+            current_url,
+            timeout=REQUEST_TIMEOUT,
+            allow_redirects=False,
+            stream=True,
+            headers={"User-Agent": "Phish-Hunter/1.0"}
+        ) as response:
 
-        content_type = response.headers.get("Content-Type", "").lower()
+            if response.is_redirect:
+                location = response.headers.get("Location")
 
-        if "text/html" not in content_type and "application/xhtml+xml" not in content_type:
-            raise ValueError("The URL did not return an HTML page.")
+                if not location:
+                    raise ValueError("Redirect without a destination.")
 
-        content = bytearray()
+                current_url = urljoin(current_url, location)
+                continue
 
-        for chunk in response.iter_content(chunk_size=8192):
-            content.extend(chunk)
+            response.raise_for_status()
 
-            if len(content) > MAX_HTML_SIZE:
-                raise ValueError("HTML page exceeds the 1 MB limit.")
+            content_type = response.headers.get("Content-Type", "").lower()
 
-        return content.decode(
-            response.encoding or "utf-8",
-            errors="replace"
-        )
+            if "text/html" not in content_type and "application/xhtml+xml" not in content_type:
+                raise ValueError("The URL did not return an HTML page.")
+
+            content = bytearray()
+
+            for chunk in response.iter_content(chunk_size=8192):
+                content.extend(chunk)
+
+                if len(content) > MAX_HTML_SIZE:
+                    raise ValueError("HTML page exceeds the 1 MB limit.")
+
+            html = content.decode(
+                response.encoding or "utf-8",
+                errors="replace"
+            )
+
+            return html, current_url
+
+    raise ValueError("Too many redirects.")
 
 
 def calculate_risk(url_features, html_results):
@@ -201,8 +217,8 @@ def scan():
         validate_url(url)
 
         url_features = extract_features(url)
-        html = fetch_html(url)
-        html_results = analyze_html(html, url)
+        html, final_url = fetch_html(url)
+        html_results = analyze_html(html, final_url)
 
         score, level, description, indicators = calculate_risk(
             url_features, html_results
