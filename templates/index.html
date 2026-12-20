@@ -98,12 +98,21 @@
         </form>
 
         <p class="scan-note">
-            URL inspection &nbsp; • &nbsp;
-            HTML analysis &nbsp; • &nbsp;
-            Security assessment
+           URL inspection &nbsp; • &nbsp;
+           HTML analysis &nbsp; • &nbsp;
+           Security assessment
         </p>
-    </section>
 
+      <div id="loading" hidden>
+    <span>Analyzing website security...</span>
+</div>
+
+<div id="scanError" class="scan-error" role="alert" hidden>
+    <strong>Scan Failed</strong>
+    <p id="scanErrorMessage"></p>
+</div>
+
+</section>
     <!-- Results are hidden until a scan is completed -->
     <section class="results-layout" id="results" hidden>
 

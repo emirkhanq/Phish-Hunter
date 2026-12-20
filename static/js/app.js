@@ -1,31 +1,51 @@
-
 const scanForm = document.getElementById("scanForm");
 const urlInput = document.getElementById("urlInput");
 const scanButton = document.getElementById("scanButton");
 const clearButton = document.getElementById("clearButton");
 const loading = document.getElementById("loading");
 const results = document.getElementById("results");
+const scanError = document.getElementById("scanError");
+const scanErrorMessage = document.getElementById("scanErrorMessage");
 
+// Clear input and reset interface
 clearButton.addEventListener("click", () => {
     urlInput.value = "";
     urlInput.focus();
+
     results.hidden = true;
+    loading.hidden = true;
+    scanError.hidden = true;
 });
 
+// Display error inside the page
+function showError(message) {
+    scanErrorMessage.textContent = message;
+    scanError.hidden = false;
+    results.hidden = true;
+
+    scanError.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+// Submit scan request
 scanForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const url = urlInput.value.trim();
 
     if (!url) {
-        alert("Please enter a website URL.");
+        showError("Please enter a website URL.");
         return;
     }
 
     scanButton.disabled = true;
     scanButton.textContent = "Scanning...";
+
     loading.hidden = false;
     results.hidden = true;
+    scanError.hidden = true;
 
     try {
         const response = await fetch("/api/scan", {
@@ -39,13 +59,18 @@ scanForm.addEventListener("submit", async (event) => {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.error || "Website analysis failed.");
+            throw new Error(
+                data.error || "Website analysis failed."
+            );
         }
 
         displayResults(data);
 
     } catch (error) {
-        alert(error.message);
+        showError(
+            error.message || "An unexpected error occurred."
+        );
+
     } finally {
         scanButton.disabled = false;
         scanButton.textContent = "⌕ Scan Website";
@@ -53,6 +78,7 @@ scanForm.addEventListener("submit", async (event) => {
     }
 });
 
+// Display successful scan results
 function displayResults(data) {
     results.hidden = false;
 
@@ -69,7 +95,11 @@ function displayResults(data) {
 
     const banner = document.getElementById("riskBanner");
 
-    banner.classList.remove("low-risk", "medium-risk", "high-risk");
+    banner.classList.remove(
+        "low-risk",
+        "medium-risk",
+        "high-risk"
+    );
 
     if (score >= 70) {
         banner.classList.add("high-risk");
@@ -105,13 +135,17 @@ function displayResults(data) {
     document.getElementById("keywordsCount").textContent =
         summary.suspicious_keywords_count;
 
-    const indicatorList = document.getElementById("indicatorList");
+    const indicatorList =
+        document.getElementById("indicatorList");
 
     indicatorList.replaceChildren();
 
     if (!data.indicators.length) {
         const message = document.createElement("p");
-        message.textContent = "No suspicious indicators detected.";
+
+        message.textContent =
+            "No suspicious indicators detected.";
+
         indicatorList.appendChild(message);
     }
 

@@ -624,3 +624,22 @@ footer {
 .risk-banner.high-risk .risk-description h2 {
     color: #fb7185;
 }
+.scan-error {
+    margin-top: 15px;
+    padding: 16px 20px;
+    border: 1px solid #b23e50;
+    border-radius: 12px;
+    background: #321c29;
+    color: #fb7185;
+}
+
+.scan-error strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 16px;
+}
+
+.scan-error p {
+    color: #cbd5e1;
+    font-size: 13px;
+}
