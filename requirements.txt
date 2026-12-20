@@ -2,8 +2,10 @@ flask
 requests
 beautifulsoup4
 tldextract
+python-whois
 pandas
 scikit-learn
 joblib
 matplotlib
 ucimlrepo
+pytest

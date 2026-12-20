@@ -10,6 +10,9 @@ venv/
 data/raw/*.csv
 data/processed/*.csv
 
+# Downloaded phishing HTML (attacker-controlled; never commit)
+data/raw/html/
+
 # Trained model artifacts
 models/*.joblib
 

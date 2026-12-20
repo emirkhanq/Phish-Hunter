@@ -1,0 +1,15 @@
+# AI Use Log — Phish-Hunter (P2)
+
+This log records how a generative AI assistant (Claude) was used on this
+project, as required by the assignment. AI was used for debugging help,
+explaining tool/library documentation, scaffolding code that we reviewed, and
+language editing. AI was **not** used to invent results, write the Evaluation
+or Discussion sections, or cite papers we have not read. Every team member can
+explain any line of the submitted code.
+
+| Date | Who directed it | What the AI did |
+|------|-----------------|-----------------|
+| 2026-12-20 | Emirkhan | Read the assignment PDF (P2) and summarised the required scope. |
+| 2026-12-20 | Emirkhan | Audited the existing project; removed empty `web/` tree and Python caches; archived the leaky PhiUSIIL experiment results under `old_experiments/results_leaky/`. |
+| 2026-12-20 | Emirkhan | Verified data-source availability (OpenPhish GitHub mirror, Tranco, Phishing.Database) and installed `python-whois`. |
+| 2026-12-20 | Emirkhan | Scaffolded the `ml/` collection, feature and training pipeline, reusing the existing `backend/` feature extractors. |

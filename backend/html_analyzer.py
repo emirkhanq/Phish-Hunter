@@ -116,6 +116,7 @@ def analyze_html(html, page_url):
         "password_fields_count": len(password_fields),
         "hidden_fields_count": len(hidden_fields),
         "iframes_count": len(iframes),
+        "links_count": len(links),
         "external_links_count": len(external_links),
         "external_form_actions": external_form_actions,
         "suspicious_keywords": detected_keywords,
