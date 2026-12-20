@@ -1,153 +1,80 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1120">
+    <meta name="theme-color" content="#FFD43B">
     <title>Phish-Hunter | Website Security</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
 <header class="navbar">
     <a href="/" class="brand">
-        <span class="brand-icon">🛡</span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFC400" stroke="#1F1A0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><circle cx="12" cy="11" r="3"/></svg>
         Phish-Hunter
     </a>
-
     <nav>
-        <a href="#scanner" class="active">⌕ Scan</a>
-        <a href="#history">◷ History</a>
-        <a href="#about">ⓘ About</a>
+        <a href="#scanner">Scan</a>
+        <a href="#history">History</a>
+        <a href="#about">About</a>
+        <a class="github-link" href="https://github.com/emirkhanq/Phish-Hunter" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
-
-    <a class="github-link" href="https://github.com/emirkhanq/Phish-Hunter" target="_blank" rel="noopener noreferrer">
-        GitHub ↗
-    </a>
 </header>
+
+<section class="hero" id="about">
+    <div class="hero-inner">
+        <h1>Check a website for phishing</h1>
+        <p>Paste a link. We inspect the URL structure and the page HTML, then calculate a risk score.</p>
+
+        <div class="scanner-panel" id="scanner">
+            <form id="scanForm">
+                <div class="url-input-wrapper">
+                    <input type="url" id="urlInput" aria-label="Website URL" placeholder="https://example.com" required>
+                    <button type="button" id="clearButton" aria-label="Clear URL">×</button>
+                </div>
+                <button type="submit" id="scanButton">Scan Website</button>
+            </form>
+
+            <div id="loading" class="loading" role="status" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Analyzing website security...</span>
+            </div>
+
+            <div id="scanError" class="scan-error" role="alert" hidden>
+                <strong>Scan Failed</strong>
+                <p id="scanErrorMessage"></p>
+            </div>
+        </div>
+
+        <p class="scan-note">URL inspection · HTML analysis · Heuristic risk scoring</p>
+    </div>
+</section>
 
 <main class="main-container">
 
-    <section class="hero" id="about">
-        <div class="hero-content">
-            <span class="eyebrow">ADVANCED WEB SECURITY</span>
+    <section class="results" id="results" hidden>
 
-            <h1>
-                Website <span>Phishing Scanner</span>
-            </h1>
-
-            <p>
-                Analyze websites and detect potential phishing threats
-                using URL, HTML and content-based analysis.
-            </p>
-
-            <div class="capabilities">
-                <div class="capability">
-                    <span class="cap-icon">↗</span>
-                    <div>
-                        <strong>URL Analysis</strong>
-                        <small>Detect suspicious URL patterns</small>
-                    </div>
-                </div>
-
-                <div class="capability">
-                    <span class="cap-icon">&lt;/&gt;</span>
-                    <div>
-                        <strong>HTML Analysis</strong>
-                        <small>Inspect page structure and forms</small>
-                    </div>
-                </div>
-
-                <div class="capability">
-                    <span class="cap-icon">▱</span>
-                    <div>
-                        <strong>Risk Scoring</strong>
-                        <small>Evaluate security indicators</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="globe-container" aria-hidden="true">
-            <div class="globe-orbit orbit-one"></div>
-            <div class="globe-orbit orbit-two"></div>
-            <div class="globe">
-                <div class="globe-grid"></div>
-                <div class="globe-shield">🛡</div>
-            </div>
-        </div>
-    </section>
-
-    <section class="scanner-panel" id="scanner">
-        <form id="scanForm">
-            <div class="url-input-wrapper">
-                <span>↗</span>
-                <input
-                    type="url"
-                    id="urlInput"
-                    placeholder="Enter website URL (https://example.com)"
-                    required
-                >
-                <button type="button" id="clearButton" aria-label="Clear URL">×</button>
-            </div>
-
-            <button type="submit" id="scanButton">
-                ⌕ Scan Website
-            </button>
-        </form>
-
-        <p class="scan-note">
-           URL inspection &nbsp; • &nbsp;
-           HTML analysis &nbsp; • &nbsp;
-           Security assessment
-        </p>
-
-      <div id="loading" hidden>
-    <span>Analyzing website security...</span>
-</div>
-
-<div id="scanError" class="scan-error" role="alert" hidden>
-    <strong>Scan Failed</strong>
-    <p id="scanErrorMessage"></p>
-</div>
-
-</section>
-    <!-- Results are hidden until a scan is completed -->
-    <section class="results-layout" id="results" hidden>
-
-        <div class="results-main">
-
-            <!-- Neutral initial state; JavaScript applies risk classes after scanning -->
-            <div class="risk-banner" id="riskBanner">
-                <div class="risk-icon">✓</div>
-
-                <div class="risk-description">
-                    <h2 id="riskLevel">Ready to Scan</h2>
-                    <p id="riskDescription">
-                        Enter a website URL to begin security analysis.
-                    </p>
-                </div>
-
-                <div class="risk-score">
-                    <small>Risk Score</small>
+        <div class="risk-banner" id="riskBanner">
+            <div class="risk-ring" id="riskRing">
+                <div class="risk-ring-inner">
                     <strong id="riskScore">-- / 100</strong>
                 </div>
             </div>
-
-            <div class="indicators-section">
-                <h3>⌖ Detected Indicators</h3>
-
-                <div class="indicator-list" id="indicatorList">
-                    <p>Analysis results will appear here.</p>
-                </div>
+            <div class="risk-description">
+                <span class="risk-label" id="riskLevel">Ready to Scan</span>
+                <p id="riskDescription">Enter a website URL to begin security analysis.</p>
             </div>
-
         </div>
 
-        <aside class="summary-panel">
-            <h3>▥ Analysis Summary</h3>
+        <div class="card">
+            <h3>URL breakdown</h3>
+            <div class="url-breakdown" id="urlBreakdown"></div>
+        </div>
 
+        <div class="card">
+            <h3>Analysis summary</h3>
             <div class="summary-list">
                 <div><span>URL Length</span><strong id="urlLength">--</strong></div>
                 <div><span>Subdomains</span><strong id="subdomains">--</strong></div>
@@ -158,13 +85,24 @@
                 <div><span>External Links</span><strong id="externalLinks">--</strong></div>
                 <div><span>Suspicious Keywords</span><strong id="keywordsCount">--</strong></div>
             </div>
-        </aside>
+        </div>
+
+        <div class="card">
+            <h3>Detected indicators</h3>
+            <div class="indicator-list" id="indicatorList">
+                <p>Analysis results will appear here.</p>
+            </div>
+        </div>
 
     </section>
 
-    <section class="history-section" id="history">
-        <h2>Recent Scans</h2>
-        <p>Your recent website analysis results will appear here.</p>
+    <section class="card history-section" id="history">
+        <div class="history-head">
+            <h3>Recent scans</h3>
+            <button type="button" id="clearHistory" class="link-button" hidden>Clear history</button>
+        </div>
+        <p class="muted" id="historyEmpty">No scans yet. Results are kept only in this browser.</p>
+        <div id="historyList" class="history-list"></div>
     </section>
 
 </main>
@@ -177,4 +115,3 @@
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
-
