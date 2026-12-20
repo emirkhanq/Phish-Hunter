@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+    <title>Phish-Hunter | Website Security</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="brand">
+        <span class="brand-icon">🛡</span>
+        Phish-Hunter
+    </a>
+
+    <nav>
+        <a href="#scanner" class="active">⌕ Scan</a>
+        <a href="#history">◷ History</a>
+        <a href="#about">ⓘ About</a>
+    </nav>
+
+    <a class="github-link" href="https://github.com/emirkhanq/Phish-Hunter" target="_blank" rel="noopener noreferrer">
+        GitHub ↗
+    </a>
+</header>
+
+<main class="main-container">
+
+    <section class="hero" id="about">
+        <div class="hero-content">
+            <span class="eyebrow">ADVANCED WEB SECURITY</span>
+
+            <h1>
+                Website <span>Phishing Scanner</span>
+            </h1>
+
+            <p>
+                Analyze websites and detect potential phishing threats
+                using URL, HTML and content-based analysis.
+            </p>
+
+            <div class="capabilities">
+                <div class="capability">
+                    <span class="cap-icon">↗</span>
+                    <div>
+                        <strong>URL Analysis</strong>
+                        <small>Detect suspicious URL patterns</small>
+                    </div>
+                </div>
+
+                <div class="capability">
+                    <span class="cap-icon">&lt;/&gt;</span>
+                    <div>
+                        <strong>HTML Analysis</strong>
+                        <small>Inspect page structure and forms</small>
+                    </div>
+                </div>
+
+                <div class="capability">
+                    <span class="cap-icon">▱</span>
+                    <div>
+                        <strong>Risk Scoring</strong>
+                        <small>Evaluate security indicators</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="globe-container" aria-hidden="true">
+            <div class="globe-orbit orbit-one"></div>
+            <div class="globe-orbit orbit-two"></div>
+            <div class="globe">
+                <div class="globe-grid"></div>
+                <div class="globe-shield">🛡</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="scanner-panel" id="scanner">
+        <form id="scanForm">
+            <div class="url-input-wrapper">
+                <span>↗</span>
+                <input
+                    type="url"
+                    id="urlInput"
+                    placeholder="Enter website URL (https://example.com)"
+                    required
+                >
+                <button type="button" id="clearButton" aria-label="Clear URL">×</button>
+            </div>
+
+            <button type="submit" id="scanButton">
+                ⌕ Scan Website
+            </button>
+        </form>
+
+        <p class="scan-note">
+            URL inspection &nbsp; • &nbsp;
+            HTML analysis &nbsp; • &nbsp;
+            Security assessment
+        </p>
+    </section>
+
+    <!-- Results are hidden until a scan is completed -->
+    <section class="results-layout" id="results" hidden>
+
+        <div class="results-main">
+
+            <!-- Neutral initial state; JavaScript applies risk classes after scanning -->
+            <div class="risk-banner" id="riskBanner">
+                <div class="risk-icon">✓</div>
+
+                <div class="risk-description">
+                    <h2 id="riskLevel">Ready to Scan</h2>
+                    <p id="riskDescription">
+                        Enter a website URL to begin security analysis.
+                    </p>
+                </div>
+
+                <div class="risk-score">
+                    <small>Risk Score</small>
+                    <strong id="riskScore">-- / 100</strong>
+                </div>
+            </div>
+
+            <div class="indicators-section">
+                <h3>⌖ Detected Indicators</h3>
+
+                <div class="indicator-list" id="indicatorList">
+                    <p>Analysis results will appear here.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <aside class="summary-panel">
+            <h3>▥ Analysis Summary</h3>
+
+            <div class="summary-list">
+                <div><span>URL Length</span><strong id="urlLength">--</strong></div>
+                <div><span>Subdomains</span><strong id="subdomains">--</strong></div>
+                <div><span>Forms</span><strong id="formsCount">--</strong></div>
+                <div><span>Password Fields</span><strong id="passwordCount">--</strong></div>
+                <div><span>Hidden Fields</span><strong id="hiddenCount">--</strong></div>
+                <div><span>Iframes</span><strong id="iframesCount">--</strong></div>
+                <div><span>External Links</span><strong id="externalLinks">--</strong></div>
+                <div><span>Suspicious Keywords</span><strong id="keywordsCount">--</strong></div>
+            </div>
+        </aside>
+
+    </section>
+
+    <section class="history-section" id="history">
+        <h2>Recent Scans</h2>
+        <p>Your recent website analysis results will appear here.</p>
+    </section>
+
+</main>
+
+<footer>
+    <span>PHISH-HUNTER</span>
+    <span>Educational Cybersecurity Project · 2026</span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
