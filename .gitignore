@@ -5,3 +5,14 @@ venv/
 .venv/
 *.log
 .DS_Store
+
+# Machine Learning datasets
+data/raw/*.csv
+data/processed/*.csv
+
+# Trained model artifacts
+models/*.joblib
+
+# Python cache
+__pycache__/
+*.py[cod]
