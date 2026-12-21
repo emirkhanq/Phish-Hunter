@@ -21,3 +21,4 @@ models/*.joblib
 # Python cache
 __pycache__/
 *.py[cod]
+docs/PROJECT_HANDOFF.html
