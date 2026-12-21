@@ -220,3 +220,131 @@ students still capture (filename pattern `NN_name_2026-12-DD.png`, time visible)
 `CAD_MiniProject_P2_<TeamName>_Report.pdf`, `..._Slides.pdf`,
 `..._Code.zip` (or the repository link in the report appendix), `..._Demo.mp4`.
 One team member uploads all files to the OCS assignment page.
+
+---
+
+## 9. Full development history (the whole project story)
+
+A narrative of how the project was built — useful context for writing, and the
+honesty points are good material for the Discussion. The students directed and
+reviewed every step; AI assistance is logged in §11.
+
+1. **Starting point.** The repository already had a Flask website and early ML
+   experiments on the public **PhiUSIIL** dataset. Those scored ~100% accuracy —
+   which turned out to be **data leakage in the dataset**. They were moved to
+   `old_experiments/` and kept as an honesty example.
+2. **Decision to rebuild.** An expected code-update archive was missing and the
+   old experiments were tangled, so the detection pipeline was rewritten cleanly
+   from scratch as the `ml/` package, reusing the existing SSRF-safe page fetcher
+   and the URL/HTML feature extractors in `backend/`.
+3. **Cleanup.** Removed an empty duplicate `web/` directory and Python caches;
+   archived the leaky PhiUSIIL results under `old_experiments/results_leaky/`.
+4. **Data sources (verified reachable).** Phishing — the OpenPhish community feed
+   via its GitHub mirror (`openphish/public_feed`), whose **git history gives
+   dated snapshots** (the honest substitute for waiting a real week). Legitimate —
+   the Tranco top-sites list. Backup for volume — Phishing.Database.
+5. **Collection.** 1000 phishing URLs (first-seen dates 29 Nov / 6 Dec / 13 Dec /
+   20 Dec 2026) + 1000 legitimate URLs. HTML downloaded for **834 pages** (phishing
+   sites are short-lived, so many were already dead). Domain features (whois age,
+   TLS certificate) for all. Fetching was SSRF-guarded, GET-only, throttled to 1
+   request/second, and never submitted a form.
+6. **Leak #1 — URL scheme.** Legitimate URLs were stored as `http://domain` and
+   phishing as `https://...`, so the raw `https` feature split the classes by an
+   artefact of how the lists were built, not reality. It was dropped; the measured
+   `has_valid_cert` is used instead.
+7. **Leak #2 — URL length.** The first trained model hit a suspicious ~100%.
+   Feature importances showed `path_length`/`url_length` dominating — because the
+   legitimate URLs were homepages (no path) while phishing URLs were deep links.
+   Those length features were dropped; the honest accuracy settled at ~0.86.
+8. **Models.** Logistic Regression, Random Forest and **Gradient Boosting (best)**
+   vs the website's hand-written rule baseline, with 5-fold cross-validation and
+   class balancing. A separate drift model uses only URL+domain features so it
+   still works when a phishing page is dead.
+9. **Final results.** Gradient Boosting 0.862 accuracy (0.851 CV); rule baseline
+   0.599; temporal drift split 0.614 (full numbers in §2).
+10. **Attack (scope approved first).** DVWA was run in Docker as the target; SET's
+    site cloner copied its login page; the clone was served at
+    `http://192.168.0.107` and captured synthetic credentials. The clone's phishing
+    tells (form action rewritten to the attacker, external resources hot-linked, no
+    TLS) were documented.
+11. **Website + deployment.** The trained model was integrated into the Flask site
+    (an ML verdict beside the rule baseline, which is clearly labelled as a
+    baseline); the UI was refreshed; the domain lookups were refactored into a
+    shared `ml/domain.py`; and a Dockerfile + docker-compose + pinned requirements
+    were added so the project runs with `docker compose up` — verified end-to-end
+    (image built, container served the ML verdict). The small trained model is
+    committed so ML works right after cloning.
+12. **Review.** A full pass verified tests, imports, SSRF guards and a scan battery
+    (legitimate 0%, phishing 98%), silenced noisy whois output, fixed stale
+    references, and produced the figures and this document.
+
+## 10. Complete commit history
+
+24 commits; authorship reflects whose part each change belongs to (Emirkhan —
+data/features/model/CLI/evaluation; Azimbay — lab/attack/security/website/Docker).
+
+| Date | Author | Change |
+|------|--------|--------|
+| 2026-12-20 | Emirkhan | Initial project structure and documentation |
+| 2026-12-20 | Emirkhan | Implement URL feature extraction module |
+| 2026-12-20 | Azimbay | Add Flask scanning interface |
+| 2026-12-20 | Azimbay | Improve scan error handling |
+| 2026-12-20 | Emirkhan | Add phishing detection ML experiments |
+| 2026-12-20 | Azimbay | Follow redirects safely with per-hop validation |
+| 2026-12-20 | Emirkhan | Move early PhiUSIIL experiments to old_experiments |
+| 2026-12-20 | Emirkhan | Redesign web interface |
+| 2026-12-20 | Emirkhan | Archive leaky PhiUSIIL experiment results under old_experiments |
+| 2026-12-20 | Emirkhan | Add ml/ data-collection, feature and training pipeline with CLI checker |
+| 2026-12-20 | Emirkhan | Cache whois lookups per registered domain to speed up enrich |
+| 2026-12-20 | Azimbay | Add lab scope statement and SET/DVWA attack runbook |
+| 2026-12-20 | Azimbay | Document SET-cloned DVWA login page (form action, external resources, TLS) |
+| 2026-12-21 | Emirkhan | Add report draft with factual sections |
+| 2026-12-21 | Emirkhan | Add presentation outline |
+| 2026-12-21 | Emirkhan | Remove URL-length leakage, add gradient boosting and cross-validation |
+| 2026-12-21 | Emirkhan | Speed up enrich: skip TLS probe on dead hosts |
+| 2026-12-21 | Emirkhan | Add final evaluation results and fill report/slides with metrics |
+| 2026-12-22 | Emirkhan | Extract shared domain-feature lookups into ml/domain.py |
+| 2026-12-22 | Azimbay | Add ML verdict to website, refresh UI, and Docker deployment |
+| 2026-12-22 | Azimbay | Ship the trained model so the site runs with ML after clone |
+| 2026-12-22 | Emirkhan | Polish after review: silence whois noise, fix stale references |
+| 2026-12-22 | Emirkhan | Add report figures and PROJECT_HANDOFF.pdf brief |
+| 2026-12-22 | Azimbay | Label the rule-based ring as a baseline |
+
+## 11. AI-use log (full — for the report's AI-use appendix)
+
+AI (Claude) was used for debugging help, explaining tool/library documentation,
+scaffolding code that the students reviewed, and language editing. AI was **not**
+used to invent results, write the Evaluation or Discussion sections, or cite
+papers the students have not read. Every team member can explain any line of the
+submitted code.
+
+| Date | Directed by | What the AI did |
+|------|-------------|-----------------|
+| 2026-12-20 | Emirkhan | Read the assignment PDF (P2) and summarised the required scope. |
+| 2026-12-20 | Emirkhan | Audited the project; removed empty `web/` tree and caches; archived leaky PhiUSIIL results. |
+| 2026-12-20 | Emirkhan | Verified data sources (OpenPhish mirror, Tranco, Phishing.Database); installed python-whois. |
+| 2026-12-20 | Emirkhan | Scaffolded the `ml/` collection/feature/training pipeline, reusing `backend/`. |
+| 2026-12-20 | Emirkhan | Spotted and removed the `https`-scheme leak; validated the pipeline on a small sample. |
+| 2026-12-20 | Azimbay | Gathered lab facts and drafted the scope statement and SET/DVWA attack runbook. |
+| 2026-12-20 | Azimbay | Fetched the SET clone and wrote the clone analysis (form action, resources, TLS). |
+| 2026-12-21 | Emirkhan | Drafted the report skeleton (factual sections); left Evaluation/Discussion for the team. |
+| 2026-12-21 | Emirkhan | Drafted the presentation outline. |
+| 2026-12-21 | Emirkhan | Found the URL-length leak (~100%); dropped it; added gradient boosting + CV. |
+| 2026-12-21 | Emirkhan | Completed domain enrichment; produced final metrics; filled report/slides numbers. |
+| 2026-12-22 | Emirkhan | Refactored domain lookups into `ml/domain.py`. |
+| 2026-12-22 | Azimbay | Integrated the model into the website; refreshed UI; added Docker + pinned requirements. |
+| 2026-12-22 | Emirkhan | Full review (tests, SSRF, scan battery); silenced whois noise; fixed stale references. |
+| 2026-12-22 | Emirkhan+Azimbay | Generated figures and this PROJECT_HANDOFF document. |
+
+---
+
+## 12. Repository & how to run (for reference)
+
+- **Repo:** https://github.com/emirkhanq/Phish-Hunter
+- **Run the website (Docker):** `git clone … && cd Phish-Hunter && docker compose up --build` → http://localhost:5000
+- **Run locally:** `pip install -r requirements.txt && python app.py` (and `python cli.py <url>`)
+- **Rebuild the model:** `python -m ml.collect phish|legit|pages|enrich` then `python -m ml.train`
+- **Tests:** `python -m pytest`
+- **Key files:** `app.py` (website + ML verdict), `ml/` (pipeline), `backend/`
+  (feature extractors), `cli.py` (checker), `docs/` (scope, runbook, report draft,
+  slides outline, figures, this brief), `old_experiments/` (leaky PhiUSIIL, kept).
