@@ -118,12 +118,13 @@ validated, private addresses blocked, 1 req/s, GET-only).
   leak that caused the earlier PhiUSIIL experiments — kept in `old_experiments/` —
   to score ~100%.)
 
-**Models (`ml/train.py`).** A Random Forest and a Logistic Regression, compared
-against a hand-written rule baseline (the website's heuristic score). The model
-is a *two-model* design: the main model uses all features; a separate drift model
-uses only URL+domain features (which survive even when a phishing page is already
-dead). The deployed Random Forest is saved with its feature order for the CLI and
-website.
+**Models (`ml/train.py`).** Three classifiers — Logistic Regression, Random
+Forest and Gradient Boosting — are compared against a hand-written rule baseline
+(the website's heuristic score), with 5-fold cross-validation and
+`class_weight='balanced'` for the imbalance. The design is a *two-model* one: the
+main model uses all features; a separate drift model uses only URL+domain features
+(which survive even when a phishing page is already dead). The best model
+(Gradient Boosting) is saved with its feature order for the CLI and website.
 
 **Drift test.** Instead of waiting a real week (submission is two days away), we
 use the dated OpenPhish snapshots: train on older phishing URLs (by first-seen

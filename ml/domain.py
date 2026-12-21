@@ -4,11 +4,31 @@ Kept in its own module (no Flask/collect imports) so the website, the CLI and th
 collector can all compute the same domain features without a circular import.
 """
 
+import contextlib
+import os
 import socket
 import ssl
 from datetime import datetime, timezone
 
 import tldextract
+
+
+@contextlib.contextmanager
+def _quiet_stderr():
+    """Silence the whois library's noisy "Error trying to connect" stderr.
+
+    Redirects the stderr file descriptor so even the underlying whois subprocess
+    stays quiet; the failure is still handled by returning no whois data.
+    """
+    devnull = os.open(os.devnull, os.O_WRONLY)
+    saved = os.dup(2)
+    try:
+        os.dup2(devnull, 2)
+        yield
+    finally:
+        os.dup2(saved, 2)
+        os.close(devnull)
+        os.close(saved)
 
 # Offline tldextract (no network call for the suffix list), matching backend/.
 _EXTRACT = tldextract.TLDExtract(suffix_list_urls=())
@@ -26,7 +46,8 @@ def domain_age_days(domain):
     """Return (age_in_days, had_whois) from a whois lookup; (None, 0) on failure."""
     try:
         import whois
-        data = whois.whois(domain)
+        with _quiet_stderr():
+            data = whois.whois(domain)
         created = data.creation_date
         if isinstance(created, list):
             created = created[0]

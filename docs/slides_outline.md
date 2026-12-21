@@ -43,7 +43,7 @@ Emirkhan & Azimbay · Cyber Attacks and Defences · P2.
 - Dropped raw `https` (collection artifact) → avoid leakage.
 
 **8. Defence — models**
-- Random Forest + Logistic Regression vs hand-written rule baseline.
+- Logistic Regression, Random Forest, Gradient Boosting vs hand-written rules.
 - Two models: full-feature (main) + URL+domain (drift-safe).
 
 **9. Results**

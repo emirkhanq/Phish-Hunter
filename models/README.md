@@ -1,17 +1,21 @@
 # Machine Learning Models
 
-Trained models are generated locally and are **not** committed to git
-(`*.joblib` is git-ignored).
+The small deployed model `phish_model.joblib` is committed so the project runs
+with ML right after cloning. Any other `*.joblib` files are git-ignored.
 
 ## Deployed model
 
-`phish_model.joblib` is produced by `python -m ml.train`. It stores a
-dictionary `{"model": RandomForestClassifier, "features": [...]}` so the CLI and
-the website use exactly the same feature order the model was trained on.
+`phish_model.joblib` is produced by `python -m ml.train`. It stores a dictionary
+`{"model": <best classifier>, "features": [...]}` so the CLI and the website use
+exactly the same feature order the model was trained on. The best model on our
+data is a gradient-boosting classifier (~0.86 accuracy, 0.85 cross-validation).
 
-It is trained on URL + HTML + domain features (see `ml/features.py`). The raw
-URL scheme (`https`) is deliberately excluded to avoid a collection artifact;
-the measured TLS certificate (`has_valid_cert`) is used instead.
+It is trained on URL + HTML + domain features (see `ml/features.py`). Two kinds of
+features are deliberately excluded to avoid data artefacts: the raw URL scheme
+(`https`, an artefact of how the URL lists were built) and URL-length features
+(our legitimate URLs are homepages while phishing URLs are deep links, which made
+length a fake separator). The measured TLS certificate and domain age are used
+instead.
 
 ## Reproduce
 
