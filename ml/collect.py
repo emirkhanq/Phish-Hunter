@@ -24,15 +24,13 @@ import argparse
 import csv
 import hashlib
 import os
-import ssl
 import socket
 import time
 from datetime import datetime, timedelta, timezone
 
-import tldextract
-
 from app import fetch_html, validate_url
 from ml import sources
+from ml.domain import cert_info, domain_age_days, host_of, registered_domain
 
 DATA_RAW = os.path.join("data", "raw")
 HTML_DIR = os.path.join(DATA_RAW, "html")
@@ -44,9 +42,6 @@ MANIFEST = os.path.join(DATA_RAW, "pages_manifest.csv")
 DOMAIN_FEATURES = os.path.join(PROCESSED, "domain_features.csv")
 
 THROTTLE_SECONDS = 1.0  # assignment rule: no more than 1 request per second
-
-# tldextract without network calls (offline suffix handling), matching backend/.
-_EXTRACT = tldextract.TLDExtract(suffix_list_urls=())
 
 
 def _ensure_dirs():
@@ -208,43 +203,8 @@ def collect_pages(round_no):
 
 # --------------------------------------------------------------------------- #
 # enrich: domain-level features (domain age via whois, TLS certificate issuer)
+# These lookups live in ml.domain so the website and CLI share the same code.
 # --------------------------------------------------------------------------- #
-
-def _domain_age_days(domain):
-    """Return (age_in_days, had_whois) using a whois lookup; (None, 0) on failure."""
-    try:
-        import whois
-        data = whois.whois(domain)
-        created = data.creation_date
-        if isinstance(created, list):
-            created = created[0]
-        if not created:
-            return None, 0
-        if created.tzinfo is None:
-            created = created.replace(tzinfo=timezone.utc)
-        return (datetime.now(timezone.utc) - created).days, 1
-    except Exception:
-        return None, 0
-
-
-def _cert_info(host):
-    """Return (issuer_org, days_to_expiry, has_valid_cert) from the TLS cert."""
-    try:
-        context = ssl.create_default_context()
-        with socket.create_connection((host, 443), timeout=8) as sock:
-            with context.wrap_socket(sock, server_hostname=host) as tls:
-                cert = tls.getpeercert()
-        issuer = dict(x[0] for x in cert.get("issuer", ()))
-        org = issuer.get("organizationName", "")
-        not_after = cert.get("notAfter")
-        days = None
-        if not_after:
-            expiry = datetime.strptime(not_after, "%b %d %H:%M:%S %Y %Z")
-            days = (expiry.replace(tzinfo=timezone.utc) - datetime.now(timezone.utc)).days
-        return org, days, 1
-    except Exception:
-        return "", None, 0
-
 
 def collect_enrich():
     """Add whois/TLS domain features for every URL in the manifest."""
@@ -271,14 +231,14 @@ def collect_enrich():
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for i, url in enumerate(urls, 1):
-            host = (url.split("//", 1)[-1].split("/", 1)[0]).split(":")[0].lower()
-            registered = _EXTRACT(host).top_domain_under_public_suffix or host
+            host = host_of(url)
+            registered = registered_domain(host)
             if registered not in whois_cache:
-                whois_cache[registered] = _domain_age_days(registered)
+                whois_cache[registered] = domain_age_days(registered)
                 time.sleep(0.3)                # throttle only real whois lookups
             age, had_whois = whois_cache[registered]
             if url in alive:                   # only probe TLS on hosts that responded
-                issuer, expiry_days, has_cert = _cert_info(host)
+                issuer, expiry_days, has_cert = cert_info(host)
                 time.sleep(0.3)
             else:
                 issuer, expiry_days, has_cert = "", None, 0

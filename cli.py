@@ -20,24 +20,9 @@ import pandas as pd
 from app import fetch_html, validate_url
 from backend.feature_extractor import extract_features
 from ml import features
-from ml.collect import _EXTRACT, _cert_info, _domain_age_days
+from ml.domain import domain_features
 
 MODEL_PATH = "models/phish_model.joblib"
-
-
-def _domain_features(url):
-    host = (url.split("//", 1)[-1].split("/", 1)[0]).split(":")[0].lower()
-    registered = _EXTRACT(host).top_domain_under_public_suffix or host
-    age, had_whois = _domain_age_days(registered)
-    issuer, expiry_days, has_cert = _cert_info(host)
-    issuer_l = (issuer or "").lower()
-    return {
-        "domain_age_days": age if age is not None else -1,
-        "has_whois": had_whois,
-        "has_valid_cert": has_cert,
-        "cert_days_to_expiry": expiry_days if expiry_days is not None else -1,
-        "cert_is_free": int(any(n in issuer_l for n in features.FREE_CERT_ISSUERS)),
-    }
 
 
 def check(url):
@@ -49,7 +34,7 @@ def check(url):
     row = extract_features(url)
     html, final_url = fetch_html(url)
     row.update(features._html_features(html, final_url))
-    row.update(_domain_features(url))
+    row.update(domain_features(url))
 
     vector = pd.DataFrame([{c: row.get(c, 0) for c in cols}])[cols]
     proba = float(model.predict_proba(vector)[0][1])

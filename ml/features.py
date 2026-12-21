@@ -21,6 +21,7 @@ import pandas as pd
 
 from backend.feature_extractor import extract_features
 from backend.html_analyzer import analyze_html
+from ml.domain import FREE_CERT_ISSUERS
 
 DATA_RAW = os.path.join("data", "raw")
 HTML_DIR = os.path.join(DATA_RAW, "html")
@@ -31,8 +32,6 @@ DOMAIN_FEATURES = os.path.join(PROCESSED, "domain_features.csv")
 
 DATASET_FULL = os.path.join(PROCESSED, "dataset_full.csv")
 DATASET_URL_DOMAIN = os.path.join(PROCESSED, "dataset_url_domain.csv")
-
-FREE_CERT_ISSUERS = ("let's encrypt", "zerossl", "google trust services")
 
 
 def _load_domain_features():
