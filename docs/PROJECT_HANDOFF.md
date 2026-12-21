@@ -27,6 +27,22 @@ Produce two things:
 **Figures** are provided as `fig_*.png` (see §4). **Screenshots** are provided
 separately by the students (see §5) — place them where indicated.
 
+**Facts already decided — use these, do not ask the students again:**
+- **Team name:** 2PAC.
+- **Authors:** Kaldarbekov Emirkhan (ID 240141041) and Zhoodarov Azimbai (ID
+  240141032).
+- **Scope approval:** the instructor **approved the scope verbally** before any
+  attack. The `01_scope` screenshot is the written scope statement
+  (`docs/scope_statement.md`); there is no email because approval was verbal.
+- **Drift substitute:** using dated OpenPhish snapshots instead of a real one-week
+  re-test was **also approved verbally** by the instructor.
+- **Network:** treat the lab as the single VM; do not raise the host-only/bridged
+  question — it is out of scope for this write-up.
+- **Related work:** summarise the two required papers [1][2] from their titles/
+  abstracts; the **students will read them and write the critique and add the 3
+  extra 2022+ sources** — do not invent citations.
+- **Submission:** due tomorrow morning; file names in §8 use TeamName = 2PAC.
+
 ---
 
 ## 1. Project at a glance
@@ -102,8 +118,9 @@ on link count. This is a genuine limitation we found and reduced.
 ## 3. Report sections (8–12 pages, IEEE, in this order)
 
 1. **Title page** — "P2 — Phish-Hunter: a web data extraction pipeline for phishing
-   site detection"; team: Emirkhan (ID: **[STUDENT FILL]**), Azimbay (ID:
-   **[STUDENT FILL]**); course; December 2026.
+   site detection"; **Team 2PAC**: Kaldarbekov Emirkhan (ID 240141041) and
+   Zhoodarov Azimbai (ID 240141032); course *Cyber Attacks and Defences*;
+   December 2026.
 2. **Abstract (≤150 words)** — problem, approach, main result with its number. Draft:
    *"Phishing login pages imitate trusted sites to steal credentials. We collected
    ~1000 phishing URLs (OpenPhish) and ~1000 legitimate URLs (Tranco), plus real
@@ -225,7 +242,7 @@ students still capture (filename pattern `NN_name_2026-12-DD.png`, time visible)
 
 ## 7. Still needs the students' own input
 
-- Student IDs; contribution table with percentages.
+- Contribution table with percentages (names/IDs already provided — see §0).
 - Related work: read the two papers, write the critique, add ≥3 sources from 2022+.
 - Evaluation and Discussion prose (AI must not write these).
 - Convert the report to an IEEE-formatted PDF; export the slides to PDF.
@@ -236,9 +253,10 @@ students still capture (filename pattern `NN_name_2026-12-DD.png`, time visible)
 
 ## 8. Submission file names
 
-`CAD_MiniProject_P2_<TeamName>_Report.pdf`, `..._Slides.pdf`,
-`..._Code.zip` (or the repository link in the report appendix), `..._Demo.mp4`.
-One team member uploads all files to the OCS assignment page.
+`CAD_MiniProject_P2_2PAC_Report.pdf`, `CAD_MiniProject_P2_2PAC_Slides.pdf`,
+`CAD_MiniProject_P2_2PAC_Code.zip` (or the repository link in the report appendix),
+`CAD_MiniProject_P2_2PAC_Demo.mp4`. One team member uploads all files to the OCS
+assignment page (due tomorrow morning).
 
 ---
 

@@ -1,8 +1,10 @@
 # Scope Statement — P2 Phish-Hunter
 
 **Course:** Cyber Attacks and Defences · **Project:** P2 Phish-Hunter
-**Team:** Emirkhan, Azimbay · **Date:** 2026-12-20
-**Instructor approval:** Approved before any attack was run.
+**Team:** 2PAC — Kaldarbekov Emirkhan (240141041), Zhoodarov Azimbai (240141032)
+**Date:** 2026-12-20
+**Instructor approval:** Verbally approved by the instructor before any attack was
+run (scope and the dated-snapshot drift substitute both approved).
 
 ## Lab environment
 
