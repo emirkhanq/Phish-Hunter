@@ -219,17 +219,28 @@ def collect_enrich():
     # only time out). These lookups are single, lightweight requests to registrars
     # and live hosts, not repeated scraping, so a short throttle is enough.
     alive = {row["url"] for row in rows if row.get("fetched_ok") == "1"}
-    urls = sorted({row["url"] for row in rows})
-    print(f"Enriching {len(urls)} domains (whois + TLS) ...")
+    all_urls = sorted({row["url"] for row in rows})
     fields = ["url", "registered_domain", "domain_age_days", "has_whois",
               "cert_issuer", "cert_days_to_expiry", "has_valid_cert"]
+
+    # Incremental: only enrich URLs not already in domain_features.csv, so adding a
+    # few new pages does not re-run whois/TLS for everything.
+    already = {row["url"] for row in _read_csv(DOMAIN_FEATURES)}
+    urls = [u for u in all_urls if u not in already]
+    if not urls:
+        print("All domains already enriched -- nothing to do.")
+        return
+    file_exists = os.path.exists(DOMAIN_FEATURES) and already
+    print(f"Enriching {len(urls)} new domains (whois + TLS) ...")
 
     whois_cache = {}   # registered_domain -> (age_days, had_whois); many phishing
                        # URLs share one domain (e.g. pages.dev), so look it up once.
 
-    with open(DOMAIN_FEATURES, "w", newline="", encoding="utf-8") as handle:
+    with open(DOMAIN_FEATURES, "a" if file_exists else "w",
+              newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
-        writer.writeheader()
+        if not file_exists:
+            writer.writeheader()
         for i, url in enumerate(urls, 1):
             host = host_of(url)
             registered = registered_domain(host)

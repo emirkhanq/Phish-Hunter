@@ -18,15 +18,15 @@
 Phishing login pages imitate trusted sites to steal credentials; they are quick to
 build and short-lived. We collected ~1000 phishing URLs from the OpenPhish feed and
 ~1000 legitimate URLs from Tranco, downloaded each page safely, and extracted URL,
-HTML and domain features. A gradient-boosting classifier reached **86.2% accuracy**
-(**0.85 five-fold cross-validation**, precision 0.79, recall 0.91), far above a
-hand-written rule baseline (**59.9%**, recall 0.11). On a temporal split — training
-on older phishing URLs and testing on the newest — accuracy fell to **61.4%**,
+HTML and domain features. A gradient-boosting classifier reached **84.6% accuracy**
+(**0.836 five-fold cross-validation**, precision 0.78, recall 0.86), far above a
+hand-written rule baseline (**58.9%**, recall 0.10). On a temporal split — training
+on older phishing URLs and testing on the newest — accuracy fell to **61.1%**,
 showing measurable drift over roughly three weeks. The most informative features
 were HTML link structure, domain age and certificate validity, not the URL string.
-We also report an earlier experiment whose ~100% accuracy was traced to data
-leakage, and discuss why content-based detection differs from reference-based
-detectors.
+We also report two data leaks we caught (a ~100% artefact), and a generalisation
+limit found by testing on real login pages, which adding such pages to training
+reduced.
 
 ## 3. Introduction
 Phishing login pages steal credentials by imitating a trusted site. They are
@@ -136,28 +136,29 @@ all features and prints the phishing probability with the top contributing
 features. Tests in `tests/` cover feature extraction offline.
 
 ## 8. Evaluation
-Data actually used: 2000 URLs collected; HTML downloaded for **834** pages (350
-phishing, 484 legitimate) — phishing pages are often already dead. The drift test
-uses all 2000 URLs (URL+domain features only). Numbers are from
-`results/own_data/` (`python -m ml.train`).
+Data actually used: HTML downloaded for **872** pages (350 phishing, 522
+legitimate — including 42 real login pages added to fix a generalisation bias);
+phishing pages are often already dead. The **held-out test set is 175 pages (70
+phishing, 105 legitimate)**. The drift test uses all 2042 URLs (URL+domain
+features only). Numbers are from `results/own_data/` (`python -m ml.train`).
 
-**Table I — Main model, held-out 20% test set**
+**Table I — Main model, held-out 20% test set (175 pages)**
 
 | Model | Accuracy | Precision | Recall | F1 |
 |-------|----------|-----------|--------|----|
-| Gradient Boosting | **0.862** | 0.790 | 0.914 | 0.848 |
-| Random Forest | 0.856 | 0.788 | 0.900 | 0.840 |
-| Logistic Regression | 0.808 | 0.711 | 0.914 | 0.800 |
-| Rule-based baseline | 0.599 | 0.615 | 0.114 | 0.193 |
+| Gradient Boosting | **0.846** | 0.779 | 0.857 | 0.816 |
+| Random Forest | 0.834 | 0.760 | 0.857 | 0.805 |
+| Logistic Regression | 0.800 | 0.692 | 0.900 | 0.783 |
+| Rule-based baseline | 0.589 | 0.438 | 0.100 | 0.163 |
 
-Best model 5-fold cross-validation accuracy: **0.851 ± 0.027**.
+Best model 5-fold cross-validation accuracy: **0.836 ± 0.046**.
 
 **Table II — Drift (URL + domain features)**
 
-| Split | Accuracy | Precision | Recall | F1 |
-|-------|----------|-----------|--------|----|
-| Random split (no time gap) | 0.698 | 0.625 | 0.993 | 0.767 |
-| Temporal split (old→new phishing) | 0.614 | 0.491 | 0.980 | 0.654 |
+| Split | Test set | Accuracy | Precision | Recall | F1 |
+|-------|----------|----------|-----------|--------|----|
+| Random split (no time gap) | 300 ph / 313 leg | 0.690 | 0.616 | 0.973 | 0.755 |
+| Temporal split (old→new phishing) | 297 ph / 521 leg | 0.611 | 0.483 | 0.976 | 0.646 |
 
 **Top features (Random Forest):** `links_count`, `external_links_count`,
 `external_link_ratio`, `domain_age_days`, `cert_days_to_expiry`, `has_valid_cert`.

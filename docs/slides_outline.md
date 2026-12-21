@@ -47,8 +47,9 @@ Emirkhan & Azimbay · Cyber Attacks and Defences · P2.
 - Two models: full-feature (main) + URL+domain (drift-safe).
 
 **9. Results**
-- Gradient Boosting: **86.2%** accuracy (0.85 CV), recall 0.91.
-- Rule baseline: **59.9%** (recall 0.11) → ML clearly wins.
+- Gradient Boosting: **84.6%** accuracy (0.836 CV), recall 0.86.
+- Rule baseline: **58.9%** (recall 0.10) → ML clearly wins.
+- Test set 175 pages (70 phishing, 105 legit).
 - Top signals: link structure, domain age, certificate.
 - *(screenshot 07_train)*
 
@@ -61,7 +62,9 @@ Emirkhan & Azimbay · Cyber Attacks and Defences · P2.
 - vs reference-based detectors KnowPhish [1], Liu et al. [2] (brand matching vs
   our feature-based approach).
 - Limits: dead phishing URLs, class-construction bias, whois gaps.
-- Honesty: the earlier PhiUSIIL experiment leaked → ~100% (kept in `old_experiments/`).
+- Honesty: two data leaks caught (PhiUSIIL dataset + URL-length → ~100%).
+- Generalisation: real login pages were over-flagged; adding login pages to
+  training cut this (~44% → ~22% false positives).
 
 **12. Conclusion + live demo**
 - One-line result + the CLI checker live: `python cli.py <url>`.

@@ -49,36 +49,53 @@ separately by the students (see §5) — place them where indicated.
 
 ## 2. Measured results (real — do not change)
 
-**Main model, held-out 20% test set (834 pages: 350 phishing, 484 legitimate):**
+**Data used:** collected 1000 phishing URLs (OpenPhish, first-seen dates 29 Nov /
+6 Dec / 13 Dec / 20 Dec 2026) + 1000 legitimate (Tranco homepages) + **42 real
+legitimate login pages** added later (see the login-page fix below). HTML was
+downloaded for **872 pages** (350 phishing, 522 legitimate); phishing sites are
+often already dead. The main model is trained/tested on these 872.
+
+**Main model — held-out 20% test set = 175 pages (70 phishing, 105 legitimate):**
 
 | Model | Accuracy | Precision | Recall | F1 |
 |-------|----------|-----------|--------|----|
-| Gradient Boosting | 0.862 | 0.790 | 0.914 | 0.848 |
-| Random Forest | 0.856 | 0.788 | 0.900 | 0.840 |
-| Logistic Regression | 0.808 | 0.711 | 0.914 | 0.800 |
-| Rule-based baseline | 0.599 | 0.615 | 0.114 | 0.193 |
+| Gradient Boosting | 0.846 | 0.779 | 0.857 | 0.816 |
+| Random Forest | 0.834 | 0.760 | 0.857 | 0.805 |
+| Logistic Regression | 0.800 | 0.692 | 0.900 | 0.783 |
+| Rule-based baseline | 0.589 | 0.438 | 0.100 | 0.163 |
 
-Best model 5-fold cross-validation accuracy: **0.851 ± 0.027**.
+Best model 5-fold cross-validation accuracy: **0.836 ± 0.046**.
 
-**Drift test (URL + domain features; train on older phishing, test on newest ~3 weeks):**
+**Drift test (URL + domain features; dataset = all 2042 URLs):** train on phishing
+with first-seen dates 29 Nov / 6 Dec / 13 Dec, test on the newest (20 Dec).
 
-| Split | Accuracy | Precision | Recall | F1 |
-|-------|----------|-----------|--------|----|
-| Random split (no time gap) | 0.698 | 0.625 | 0.993 | 0.767 |
-| Temporal split (old→new phishing) | 0.614 | 0.491 | 0.980 | 0.654 |
+| Split | Test set | Accuracy | Precision | Recall | F1 |
+|-------|----------|----------|-----------|--------|----|
+| Random split (no time gap) | 613 (300 phishing, 313 legit) | 0.690 | 0.616 | 0.973 | 0.755 |
+| Temporal split (old→new phishing) | 818 (297 phishing, 521 legit) | 0.611 | 0.483 | 0.976 | 0.646 |
 
-**Top features (Random Forest importance):** links_count, external_links_count,
-external_link_ratio, domain_age_days, cert_days_to_expiry, has_valid_cert.
+Note the two drift test sets have different class ratios (50% vs 36% phishing),
+which by itself lowers precision in the temporal test — so the precision drop is
+partly a class-ratio effect, not only drift. Be honest about this in the Discussion.
 
-**Data collected:** 1000 phishing URLs (OpenPhish, first-seen dates 29 Nov / 6 Dec
-/ 13 Dec / 20 Dec 2026) + 1000 legitimate (Tranco). HTML downloaded for 834 pages
-(phishing sites are often already dead). Domain features (whois age, TLS) for all.
+**Top features (Random Forest importance):** links_count, external_link_ratio,
+external_links_count, domain_age_days, cert_days_to_expiry, has_valid_cert.
 
-**Honesty note (good for Discussion):** an earlier experiment on the PhiUSIIL
-dataset and a first model on this data both hit ~100% accuracy; both were traced
-to **data leakage** — the PhiUSIIL one to the dataset, ours to URL-length features
-that were an artefact of legitimate URLs being homepages while phishing URLs were
-deep links. Removing those features gave the honest 86%.
+**Two data leaks we caught (good for Discussion):** an earlier PhiUSIIL-dataset
+experiment and a first model on this data both hit ~100% accuracy, both from
+**data leakage** — PhiUSIIL from the dataset, ours from URL-length features (an
+artefact of legitimate URLs being homepages while phishing URLs were deep links).
+Dropping those features gave an honest ~0.86.
+
+**Login-page generalisation fix (important, good for Discussion):** testing the
+first honest model on *real* login pages (github.com/login, etc.) showed it wrongly
+flagged ~4 of 9 as phishing — because the legitimate training data were homepages
+(many links), not login pages, so the model partly learned "thin login-style page
+→ phishing". We added 42 real legitimate login pages to the training data and
+retrained. Overall accuracy dipped slightly (0.862 → 0.846, the harder, more
+realistic task) but false positives on a *held-out* set of real login pages fell
+from ~44% to ~22% — the model now relies more on domain age and certificate than
+on link count. This is a genuine limitation we found and reduced.
 
 ---
 
@@ -89,12 +106,14 @@ deep links. Removing those features gave the honest 86%.
    **[STUDENT FILL]**); course; December 2026.
 2. **Abstract (≤150 words)** — problem, approach, main result with its number. Draft:
    *"Phishing login pages imitate trusted sites to steal credentials. We collected
-   ~1000 phishing URLs (OpenPhish) and ~1000 legitimate URLs (Tranco), extracted
-   URL/HTML/domain features, and trained a classifier. A gradient-boosting model
-   reached 86.2% accuracy (0.85 CV, precision 0.79, recall 0.91), far above a rule
-   baseline (59.9%). On a temporal split accuracy fell to 61.4%, showing drift.
-   The most informative features were HTML link structure, domain age and
-   certificate validity, not the URL string."*
+   ~1000 phishing URLs (OpenPhish) and ~1000 legitimate URLs (Tranco), plus real
+   legitimate login pages, extracted URL/HTML/domain features, and trained a
+   classifier. A gradient-boosting model reached 84.6% accuracy (0.836 CV, precision
+   0.78, recall 0.86), far above a rule baseline (58.9%). On a temporal split
+   accuracy fell to 61.1%, showing drift. The most informative features were HTML
+   link structure, domain age and certificate validity, not the URL string. Testing
+   on real login pages revealed—and adding them to training reduced—a tendency to
+   over-flag thin login-style pages."*
 3. **Introduction** — phishing login pages steal credentials, are cheap (our attack
    clones one in <1 min) and short-lived; state the research question.
 4. **Related work** — **[STUDENTS READ & WRITE]** summarise + critique the two
@@ -244,9 +263,10 @@ reviewed every step; AI assistance is logged in §11.
    dated snapshots** (the honest substitute for waiting a real week). Legitimate —
    the Tranco top-sites list. Backup for volume — Phishing.Database.
 5. **Collection.** 1000 phishing URLs (first-seen dates 29 Nov / 6 Dec / 13 Dec /
-   20 Dec 2026) + 1000 legitimate URLs. HTML downloaded for **834 pages** (phishing
-   sites are short-lived, so many were already dead). Domain features (whois age,
-   TLS certificate) for all. Fetching was SSRF-guarded, GET-only, throttled to 1
+   20 Dec 2026) + 1000 legitimate URLs. HTML downloaded for **834 pages** at this
+   stage (later 872, after the login-page fix in step 9); phishing sites are
+   short-lived, so many were already dead. Domain features (whois age, TLS
+   certificate) for all. Fetching was SSRF-guarded, GET-only, throttled to 1
    request/second, and never submitted a form.
 6. **Leak #1 — URL scheme.** Legitimate URLs were stored as `http://domain` and
    phishing as `https://...`, so the raw `https` feature split the classes by an
@@ -260,8 +280,12 @@ reviewed every step; AI assistance is logged in §11.
    vs the website's hand-written rule baseline, with 5-fold cross-validation and
    class balancing. A separate drift model uses only URL+domain features so it
    still works when a phishing page is dead.
-9. **Final results.** Gradient Boosting 0.862 accuracy (0.851 CV); rule baseline
-   0.599; temporal drift split 0.614 (full numbers in §2).
+9. **Login-page generalisation fix.** Testing the honest model on *real* login
+   pages showed it over-flagged them as phishing (the legitimate training data were
+   homepages, not login pages). We added 42 real legitimate login pages and
+   retrained; false positives on held-out login pages fell from ~44% to ~22%.
+10. **Final results.** Gradient Boosting 0.846 accuracy (0.836 CV); rule baseline
+    0.589; temporal drift split 0.611 (full numbers in §2).
 10. **Attack (scope approved first).** DVWA was run in Docker as the target; SET's
     site cloner copied its login page; the clone was served at
     `http://192.168.0.107` and captured synthetic credentials. The clone's phishing
@@ -337,6 +361,75 @@ submitted code.
 | 2026-12-22 | Emirkhan+Azimbay | Generated figures and this PROJECT_HANDOFF document. |
 
 ---
+
+## 13. Reading the results — plain-language guide (to help write §8–§9)
+
+*This explains what each number means, so the students can write the Evaluation
+and Discussion in their own words. The AI must not write those two sections; this
+is explanation of the data, not the finished prose.*
+
+**The four metrics (best model, Gradient Boosting):**
+- **Accuracy 0.846** — of the 175 test pages, ~85% were labelled correctly.
+- **Precision 0.779** — of the pages the model *called phishing*, 78% really were;
+  so ~22% were false alarms (legitimate pages flagged as phishing).
+- **Recall 0.857** — of all the *real phishing* pages, 86% were caught; ~14% slipped
+  through.
+- **F1 0.816** — a single number balancing precision and recall.
+- **Cross-validation 0.836 ± 0.046** — accuracy measured on 5 different splits; it
+  stayed around 84% (±4.6%), so 0.85 is *not a fluke*.
+
+**ML vs the rule baseline (the main story):**
+- The hand-written rules got **accuracy 0.589** and, crucially, **recall 0.100** —
+  they caught only ~10% of phishing. They rely on obvious signs (keywords, an IP in
+  the URL, a password field), which modern phishing on shared hosts
+  (blogspot/pages.dev, with a valid certificate) simply doesn't show.
+- Live example: for `facebook-channel.blogspot.com` the rules scored 5/100 ("low
+  risk") but the ML model scored 98% phishing. **ML catches what rules miss** —
+  that is the project's headline.
+
+**Drift ("does accuracy hold a week later?"):**
+- Random split (no time gap): accuracy **0.690**. Temporal split (train on older
+  phishing, test on the newest): accuracy **0.611** — about 8 points lower.
+- Breakdown: **recall stays high (0.973 → 0.976)** but **precision falls
+  (0.616 → 0.483)**. The model keeps *catching* new phishing, but on newer data it
+  becomes *less sure* and flags more legitimate pages by mistake.
+- **Caveat (be honest):** the two test sets have different class ratios — 50%
+  phishing (random) vs 36% (temporal) — and precision drops when there is relatively
+  more legitimate traffic, so part of the precision fall is a class-ratio effect,
+  not pure drift. The accuracy drop is the cleaner drift signal.
+- Conclusion: **accuracy does not fully hold over time** — the model drifts and
+  would need periodic retraining. (Drift numbers are lower than the main model
+  because this test uses URL+domain features only, so already-dead pages are kept.)
+
+**Why these features (not the URL text):**
+- The top features are page-structure and domain signals: `links_count`,
+  `external_links_count`, `external_link_ratio` (a phishing login clone is a thin
+  page with few links / borrowed external resources, unlike a real homepage),
+  `domain_age_days` (phishing domains are younger), and the TLS certificate.
+- We deliberately removed URL-length and raw `https` features because they were
+  artefacts of how the data was built (see §9, the two leaks) — a good honesty and
+  methodology point for the Discussion.
+
+**Comparison with the reference-based papers (KnowPhish [1], Liu et al. [2]):**
+- Those detectors recognise a **brand** (logo/layout matching). They can say *which*
+  brand is being impersonated, but depend on knowing the brand in advance.
+- Ours is **feature-based**: it needs no brand list and flags structural phishing
+  signals, but it only says "phishing / legitimate", not which brand. So the two
+  approaches catch different cases and are complementary.
+
+**Honest limitations to mention (Discussion):**
+- Only 872 pages had HTML (phishing URLs die quickly); classes are imbalanced
+  (350 phishing vs 522 legitimate).
+- Sampling bias: most legitimate URLs were Tranco homepages while phishing URLs
+  were login/deep-link pages. We (a) dropped the URL-length features this created
+  and (b) added 42 real legitimate login pages, which cut false positives on
+  held-out login pages from ~44% to ~22% — but some residual bias may remain
+  (`links_count` is still a top feature).
+- whois data was missing for some domains.
+- One run per model (mitigated by 5-fold cross-validation).
+- The drift test uses dated OpenPhish snapshots as a substitute for a real
+  prospective week — approved, but it is a substitute; its two test sets also have
+  different class ratios (see Drift above).
 
 ## 12. Repository & how to run (for reference)
 

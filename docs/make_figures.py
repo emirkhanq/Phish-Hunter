@@ -35,10 +35,10 @@ def fig_metrics():
     metrics = ["Accuracy", "Precision", "Recall", "F1"]
     colours = [BLUE, ORANGE, GREEN, VERM]
     data = {
-        "Accuracy":  [0.862, 0.856, 0.808, 0.599],
-        "Precision": [0.790, 0.788, 0.711, 0.615],
-        "Recall":    [0.914, 0.900, 0.914, 0.114],
-        "F1":        [0.848, 0.840, 0.800, 0.193],
+        "Accuracy":  [0.846, 0.834, 0.800, 0.589],
+        "Precision": [0.779, 0.760, 0.692, 0.438],
+        "Recall":    [0.857, 0.857, 0.900, 0.100],
+        "F1":        [0.816, 0.805, 0.783, 0.163],
     }
     x = range(len(models))
     w = 0.2
@@ -51,7 +51,8 @@ def fig_metrics():
     ax.set_xticklabels(models)
     ax.set_ylim(0, 1.05)
     ax.set_ylabel("Score")
-    ax.set_title("Model performance on the held-out test set (834 pages)", color=INK)
+    ax.set_title("Model performance on the held-out test set (175 pages: 70 phishing, 105 legit)",
+                 color=INK, fontsize=11)
     ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False)
     ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
     ax.set_axisbelow(True)
@@ -67,10 +68,10 @@ def fig_drift():
     metrics = ["Accuracy", "Precision", "Recall", "F1"]
     colours = [BLUE, ORANGE, GREEN, VERM]
     data = {
-        "Accuracy":  [0.698, 0.614],
-        "Precision": [0.625, 0.491],
-        "Recall":    [0.993, 0.980],
-        "F1":        [0.767, 0.654],
+        "Accuracy":  [0.690, 0.611],
+        "Precision": [0.616, 0.483],
+        "Recall":    [0.973, 0.976],
+        "F1":        [0.755, 0.646],
     }
     x = range(len(groups))
     w = 0.2
