@@ -26,7 +26,7 @@
 <section class="hero" id="about">
     <div class="hero-inner">
         <h1>Check a website for phishing</h1>
-        <p>Paste a link. We inspect the URL structure and the page HTML, then calculate a risk score.</p>
+        <p>Paste a link. A machine-learning model trained on ~2,000 real URLs reads the URL, the page HTML and the domain, and estimates how likely it is phishing.</p>
 
         <div class="scanner-panel" id="scanner">
             <form id="scanForm">
@@ -48,13 +48,23 @@
             </div>
         </div>
 
-        <p class="scan-note">URL inspection · HTML analysis · Heuristic risk scoring</p>
+        <p class="scan-note">ML model · URL inspection · HTML analysis · domain &amp; certificate</p>
     </div>
 </section>
 
 <main class="main-container">
 
     <section class="results" id="results" hidden>
+
+        <div class="verdict-card" id="verdictCard">
+            <div class="verdict-badge" id="verdictBadge">—</div>
+            <div class="verdict-meta">
+                <span class="verdict-kicker">AI model verdict · gradient boosting</span>
+                <p class="verdict-text">Phishing probability: <strong id="mlProb">--</strong></p>
+                <div class="prob-bar"><div class="prob-fill" id="probFill"></div></div>
+                <p class="verdict-note" id="verdictNote"></p>
+            </div>
+        </div>
 
         <div class="risk-banner" id="riskBanner">
             <div class="risk-ring" id="riskRing">
@@ -64,7 +74,7 @@
             </div>
             <div class="risk-description">
                 <span class="risk-label" id="riskLevel">Ready to Scan</span>
-                <p id="riskDescription">Enter a website URL to begin security analysis.</p>
+                <p id="riskDescription">Heuristic rule score (shown for comparison with the ML model).</p>
             </div>
         </div>
 

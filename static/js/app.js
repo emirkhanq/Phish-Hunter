@@ -176,6 +176,24 @@ scanForm.addEventListener("submit", async (event) => {
 function displayResults(data, url) {
     results.hidden = false;
 
+    /* ---------- ML model verdict (primary) ---------- */
+    const verdictCard = document.getElementById("verdictCard");
+    if (data.ml_probability === null || data.ml_probability === undefined) {
+        verdictCard.hidden = true;
+    } else {
+        verdictCard.hidden = false;
+        const prob = Number(data.ml_probability);
+        const isPhish = data.ml_verdict === "Phishing";
+        verdictCard.classList.toggle("phishing", isPhish);
+        verdictCard.classList.toggle("legit", !isPhish);
+        document.getElementById("verdictBadge").textContent = data.ml_verdict;
+        document.getElementById("mlProb").textContent = `${prob}%`;
+        document.getElementById("probFill").style.width = `${Math.max(2, Math.min(prob, 100))}%`;
+        document.getElementById("verdictNote").textContent = isPhish
+            ? "The model sees structural signs typical of a phishing page."
+            : "The model finds this page consistent with a legitimate site.";
+    }
+
     const score = Number(data.risk_score);
 
     document.getElementById("riskScore").textContent = `${score} / 100`;

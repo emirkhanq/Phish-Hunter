@@ -1,4 +1,5 @@
 
+import os
 import socket
 import ipaddress
 from urllib.parse import urlparse, urljoin
@@ -14,6 +15,24 @@ app = Flask(__name__)
 
 MAX_HTML_SIZE = 1_000_000
 REQUEST_TIMEOUT = 8
+
+# Load the trained model once at start-up. The site works without it (rule-based
+# only) if the model file is missing, e.g. before `python -m ml.train` has run.
+MODEL_PATH = os.path.join("models", "phish_model.joblib")
+_MODEL = None
+
+
+def _load_model():
+    global _MODEL
+    if _MODEL is None and os.path.exists(MODEL_PATH):
+        try:
+            import joblib
+            _MODEL = joblib.load(MODEL_PATH)
+        except Exception:
+            # Incompatible/corrupt model: fall back to rule-based scoring only.
+            app.logger.warning("Could not load ML model; using rules only.")
+            _MODEL = None
+    return _MODEL
 
 
 def validate_url(url):
@@ -197,6 +216,31 @@ def calculate_risk(url_features, html_results):
     return score, level, description, indicators
 
 
+def ml_prediction(url, html, final_url, url_features):
+    """Phishing probability from the trained model, or None if unavailable.
+
+    Uses the same URL + HTML + domain features as the training pipeline, so the
+    website and the classifier agree. Domain features need live whois/TLS lookups,
+    so this adds a few seconds to a scan.
+    """
+    bundle = _load_model()
+    if not bundle:
+        return None
+    import pandas as pd
+    from ml.features import _html_features
+    from ml.domain import domain_features
+
+    row = dict(url_features)
+    row.update(_html_features(html, final_url))
+    try:
+        row.update(domain_features(url))
+    except Exception:
+        pass
+    model, cols = bundle["model"], bundle["features"]
+    vector = pd.DataFrame([{c: row.get(c, 0) for c in cols}])[cols]
+    return round(float(model.predict_proba(vector)[0][1]) * 100, 1)
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -224,8 +268,15 @@ def scan():
             url_features, html_results
         )
 
+        ml_probability = ml_prediction(url, html, final_url, url_features)
+
         return jsonify({
             "success": True,
+            "ml_probability": ml_probability,
+            "ml_verdict": (
+                None if ml_probability is None
+                else ("Phishing" if ml_probability >= 50 else "Legitimate")
+            ),
             "risk_score": score,
             "risk_level": level,
             "description": description,
@@ -266,8 +317,10 @@ def scan():
 
 
 if __name__ == "__main__":
+    # HOST defaults to localhost for local use; the Docker image sets it to
+    # 0.0.0.0 so the site is reachable from the host machine.
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5000")),
         debug=False
     )

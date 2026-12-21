@@ -1,48 +1,66 @@
 # Phish-Hunter
 
-## Phishing Website Detection System
+A phishing-site detection project (course project P2, *Cyber Attacks and
+Defences*). It collects phishing and legitimate URLs, extracts features from the
+**URL, the page HTML and the domain**, trains a classifier, and serves it through
+a website and a command-line checker.
 
-Phish-Hunter is a Python-based cybersecurity project designed
-to identify potentially malicious and phishing websites.
+On a held-out test set the gradient-boosting model reaches **~86% accuracy**
+(0.85 cross-validation), well above a hand-written rule baseline (~60%).
 
-The system analyzes URL characteristics and webpage content
-to identify suspicious indicators.
+## Quick start (Docker)
 
-## Project Objectives
+```bash
+git clone https://github.com/emirkhanq/Phish-Hunter.git
+cd Phish-Hunter
+docker compose up --build
+```
 
-- Extract security-related URL features.
-- Analyze webpage HTML content.
-- Develop a machine learning phishing classifier.
-- Evaluate detection performance.
-- Provide an easy-to-use scanning interface.
+Open <http://localhost:5000>, paste a URL and scan it. If `models/phish_model.joblib`
+is present the site shows the ML model's verdict; otherwise it falls back to the
+rule-based score.
 
-## Technologies
+## Run locally (without Docker)
 
-- Python
-- Flask
-- BeautifulSoup
-- Requests
-- Pandas
-- Scikit-learn
-- Random Forest
-- Git and GitHub
+```bash
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+python app.py              # website at http://127.0.0.1:5000
+python cli.py https://example.com   # command-line checker
+```
 
-## Team Members
+## Rebuild the model from scratch
 
-- Emirkhan Kaldarbekov
-- Azimbay
+The dataset and the trained model are not stored in git. To reproduce them:
 
-## Project Structure
+```bash
+python -m ml.collect phish --count 1000   # phishing URLs (OpenPhish)
+python -m ml.collect legit --count 1000   # legitimate URLs (Tranco)
+python -m ml.collect pages  --round 1     # download each page's HTML (safe, 1/s)
+python -m ml.collect enrich               # whois + TLS domain features
+python -m ml.train                        # train + evaluate -> results/own_data/
+```
 
-- backend/ - URL analysis and machine learning.
-- web/ - Web application and interface.
-- data/ - Dataset files.
-- models/ - Trained machine learning models.
-- tests/ - Testing scripts.
-- results/ - Evaluation results.
-- research/ - Research materials.
+## Project structure
+
+- `app.py` — Flask website (safe fetch, rule score + ML verdict).
+- `backend/` — URL and HTML feature extractors.
+- `ml/` — data collection, features, training, domain lookups.
+- `cli.py` — command-line URL checker.
+- `data/` — collected URLs and HTML (git-ignored).
+- `models/` — trained model.
+- `results/own_data/` — evaluation metrics.
+- `tests/` — offline feature tests (`python -m pytest`).
+- `docs/` — scope statement, attack runbook, report draft, AI-use log.
+- `old_experiments/` — earlier PhiUSIIL experiments (kept; they had a data leak).
+
+## Team
+
+- Emirkhan — data, features, model, CLI.
+- Azimbay — lab, attack, security, website.
 
 ## Disclaimer
 
-This project is developed for educational
-and cybersecurity research purposes.
+For educational and cybersecurity-research use only. Phishing URLs are fetched
+read-only (GET, one request per second, no form ever submitted) and should only
+be visited from an isolated lab VM.

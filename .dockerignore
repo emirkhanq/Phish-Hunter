@@ -1,0 +1,14 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+data/raw/html/
+data/raw/*.csv
+data/processed/*.csv
+old_experiments/
+screenshots/
+research/
+*.log
+.DS_Store

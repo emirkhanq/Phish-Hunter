@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    image: phish-hunter
+    ports:
+      - "5000:5000"
+    # The trained model is picked up from ./models if present. Mounting it keeps
+    # the model outside the image and lets you retrain without rebuilding.
+    volumes:
+      - ./models:/app/models:ro
+    restart: unless-stopped

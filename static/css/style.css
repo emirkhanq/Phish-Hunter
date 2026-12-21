@@ -87,3 +87,25 @@ a{color:var(--muted)} a:hover{color:var(--text)}
 .h-badge.high-risk{background:var(--high-bg);color:var(--high)}
 
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;max-width:1200px;margin:0 auto;padding:24px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+
+/* ---- ML model verdict card (primary result) ---- */
+.verdict-card{display:flex;align-items:center;gap:26px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:16px;padding:26px;box-shadow:0 14px 34px -20px rgba(31,26,11,.55)}
+.verdict-card.legit{border-left-color:var(--low);background:linear-gradient(180deg,#F5FCF8,#fff)}
+.verdict-card.phishing{border-left-color:var(--high);background:linear-gradient(180deg,#FFF4F3,#fff)}
+.verdict-badge{flex:none;min-width:150px;text-align:center;padding:20px;border-radius:14px;font-weight:800;font-size:22px;letter-spacing:.3px;background:var(--row);color:var(--text)}
+.verdict-card.legit .verdict-badge{background:var(--low-bg);color:var(--low)}
+.verdict-card.phishing .verdict-badge{background:var(--high-bg);color:var(--high)}
+.verdict-meta{flex:1;min-width:240px}
+.verdict-kicker{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.verdict-text{margin:8px 0 12px;font-size:20px}
+.verdict-text strong{font-size:22px;font-family:'JetBrains Mono',monospace}
+.prob-bar{height:12px;border-radius:999px;background:var(--row);overflow:hidden}
+.prob-fill{height:100%;width:0;border-radius:999px;background:var(--low);transition:width .5s ease}
+.verdict-card.phishing .prob-fill{background:var(--high)}
+.verdict-note{margin:12px 0 0;font-size:15px;color:var(--muted)}
+
+/* ---- polish ---- */
+.card{box-shadow:0 10px 28px -22px rgba(31,26,11,.45)}
+.hero{background:linear-gradient(180deg,var(--yellow-band),#FFDE66)}
+#scanButton{transition:background .15s ease,transform .05s ease}
+#scanButton:active{transform:translateY(1px)}
