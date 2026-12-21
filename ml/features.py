@@ -131,12 +131,20 @@ def build_full_dataset():
 # Columns that are identifiers / metadata, not model inputs.
 NON_FEATURE_COLUMNS = ["label", "first_seen", "url"]
 
-# Features deliberately excluded from the model.
-#   https: our legitimate URLs are stored as "http://domain" (Tranco gives bare
-#   domains) while phishing feed URLs are already "https://...". That makes the
-#   raw scheme an artifact of how we built the lists rather than a real signal,
-#   so we drop it and rely on the measured `has_valid_cert` instead.
-DROP_FEATURES = {"https"}
+# Features deliberately excluded from the model (data-artifact guards).
+#   https: legit URLs are stored as "http://domain", phishing as "https://..." --
+#     an artifact of the lists, not a real signal; we use measured `has_valid_cert`.
+#   Length/count features: our legit URLs are Tranco *homepages* (bare domains, no
+#     path) while phishing URLs are deep links with long paths. That makes every
+#     length-scaling feature a near-perfect but spurious separator (it drove a fake
+#     100% accuracy). We drop them and keep length-independent signals: lexical URL
+#     flags (IP, '@', punycode, keywords), HTML structure, and domain age/cert.
+DROP_FEATURES = {
+    "https",
+    "url_length", "path_length", "hostname_length", "query_length",
+    "subdomain_count", "dots_count", "digit_count", "hyphen_count",
+    "special_character_count",
+}
 
 
 def feature_columns(frame):

@@ -18,10 +18,10 @@ import os
 
 import joblib
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import cross_val_score, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -85,15 +85,23 @@ def train_main_model():
     X_train, X_test, y_train, y_test, idx_train, idx_test = train_test_split(
         X, y, frame.index, test_size=0.2, stratify=y, random_state=RANDOM_STATE)
 
-    results = []
+    # Candidate models. class_weight='balanced' corrects the class imbalance
+    # (more legitimate than phishing pages were successfully fetched).
+    candidates = {
+        "logistic_regression": make_pipeline(
+            StandardScaler(),
+            LogisticRegression(max_iter=1000, class_weight="balanced")),
+        "random_forest": RandomForestClassifier(
+            n_estimators=300, class_weight="balanced", random_state=RANDOM_STATE),
+        "gradient_boosting": HistGradientBoostingClassifier(
+            max_iter=300, random_state=RANDOM_STATE),
+    }
 
-    logreg = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
-    logreg.fit(X_train, y_train)
-    results.append(_metrics("logistic_regression", y_test, logreg.predict(X_test)))
-
-    forest = RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE)
-    forest.fit(X_train, y_train)
-    results.append(_metrics("random_forest", y_test, forest.predict(X_test)))
+    results, fitted = [], {}
+    for name, model in candidates.items():
+        model.fit(X_train, y_train)
+        fitted[name] = model
+        results.append(_metrics(name, y_test, model.predict(X_test)))
 
     # Rule-based baseline on the same held-out rows.
     rule_pred = _rule_based_predictions(frame.loc[idx_test])
@@ -104,16 +112,26 @@ def train_main_model():
     print(pd.DataFrame(results).to_string(index=False))
     _leakage_warning(results)
 
-    # Feature importances from the Random Forest.
-    importance = (pd.DataFrame({"feature": cols, "importance": forest.feature_importances_})
-                  .sort_values("importance", ascending=False))
-    importance.to_csv(os.path.join(RESULTS, "feature_importance.csv"), index=False)
-    print("\nTop features:")
-    print(importance.head(10).to_string(index=False))
+    # Pick the best ML model by F1 and confirm it with 5-fold cross-validation.
+    ml_results = [r for r in results if r["model"] != "rule_based_baseline"]
+    best_name = max(ml_results, key=lambda r: r["f1"])["model"]
+    best = fitted[best_name]
+    cv = cross_val_score(best, X, y, cv=5, scoring="accuracy")
+    print(f"\nBest model: {best_name} | 5-fold CV accuracy: "
+          f"{cv.mean():.4f} +/- {cv.std():.4f}")
 
-    # Save the deployed model together with its feature order.
-    joblib.dump({"model": forest, "features": cols}, MODEL_PATH)
-    print(f"\nSaved deployed model -> {MODEL_PATH}")
+    # Feature importances (Random Forest is the interpretable reference).
+    if "random_forest" in fitted:
+        importance = (pd.DataFrame({"feature": cols,
+                                    "importance": fitted["random_forest"].feature_importances_})
+                      .sort_values("importance", ascending=False))
+        importance.to_csv(os.path.join(RESULTS, "feature_importance.csv"), index=False)
+        print("\nTop features:")
+        print(importance.head(10).to_string(index=False))
+
+    # Save the deployed (best) model together with its feature order.
+    joblib.dump({"model": best, "features": cols}, MODEL_PATH)
+    print(f"\nSaved deployed model ({best_name}) -> {MODEL_PATH}")
 
 
 def train_drift_test():

@@ -85,12 +85,20 @@ def main():
     print(f"Verdict:    {verdict}")
     print(f"Phishing probability: {proba:.1%}")
 
-    # Show the most important features and this URL's values for them.
-    importances = sorted(zip(cols, model.feature_importances_),
-                         key=lambda x: x[1], reverse=True)[:6]
-    print("\nTop model features for this decision:")
-    for name, weight in importances:
-        print(f"  {name:28s} = {row.get(name, 0):<10} (model weight {weight:.3f})")
+    # Show this URL's values for the features that matter most. If the model
+    # exposes importances (e.g. Random Forest) rank by them; otherwise show a
+    # fixed set of the most informative content/domain features.
+    if hasattr(model, "feature_importances_"):
+        names = [c for c, _ in sorted(zip(cols, model.feature_importances_),
+                                      key=lambda x: x[1], reverse=True)[:6]]
+    else:
+        names = [c for c in ("links_count", "external_link_ratio",
+                             "external_links_count", "domain_age_days",
+                             "has_valid_cert", "password_fields_count")
+                 if c in cols]
+    print("\nKey features for this URL:")
+    for name in names:
+        print(f"  {name:28s} = {row.get(name, 0)}")
 
 
 if __name__ == "__main__":

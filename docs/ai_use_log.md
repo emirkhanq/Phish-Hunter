@@ -18,3 +18,4 @@ explain any line of the submitted code.
 | 2026-12-20 | Azimbay | Fetched the SET-cloned login page and wrote the clone analysis (form action, external resources, missing TLS) comparing it with the original DVWA page. |
 | 2026-12-21 | Emirkhan | Drafted the report skeleton with the factual sections (lab architecture, attack reproduction, countermeasure design, references); Evaluation and Discussion left for the team to write. |
 | 2026-12-21 | Emirkhan | Drafted the presentation outline (slides), with results slides left as placeholders for the team. |
+| 2026-12-21 | Emirkhan | Found a second data leak at training time (near-100% driven by URL-length artifacts of homepage-vs-deep-link sampling); dropped the contaminated length features, added gradient boosting + class balancing + cross-validation. Honest accuracy ~0.86. |

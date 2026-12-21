@@ -254,7 +254,7 @@ def collect_enrich():
         print("No manifest found -- run `pages` first.")
         return
 
-    socket.setdefaulttimeout(10)   # keep a slow whois/TLS query from hanging the run
+    socket.setdefaulttimeout(5)    # keep a slow whois/TLS query from hanging the run
     urls = sorted({row["url"] for row in rows})
     print(f"Enriching {len(urls)} domains (whois + TLS, ~1/sec) ...")
     fields = ["url", "registered_domain", "domain_age_days", "has_whois",

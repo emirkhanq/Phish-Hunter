@@ -48,14 +48,16 @@ def test_html_features_external_link_ratio():
     assert feats["external_form_actions_count"] == 1
 
 
-def test_feature_columns_drop_https_and_metadata():
+def test_feature_columns_drop_artifacts_and_metadata():
     frame = pd.DataFrame([{
-        "url_length": 10, "https": 1, "label": 1,
-        "first_seen": "2026-12-20", "url": "http://x",
+        "has_ip": 0, "url_length": 10, "path_length": 5, "https": 1,
+        "label": 1, "first_seen": "2026-12-20", "url": "http://x",
     }])
     cols = features.feature_columns(frame)
-    assert "https" not in cols          # dropped to avoid the scheme artifact
+    assert "https" not in cols          # scheme artifact
+    assert "url_length" not in cols     # length artifact (homepage vs deep link)
+    assert "path_length" not in cols    # length artifact
     assert "label" not in cols
     assert "first_seen" not in cols
     assert "url" not in cols
-    assert "url_length" in cols
+    assert "has_ip" in cols             # length-independent signal is kept
