@@ -28,7 +28,7 @@ run (scope and the dated-snapshot drift substitute both approved).
 
 - The team's own Kali VM only: `127.0.0.1` and the VM's own address
   `192.168.0.107`.
-- The locally hosted DVWA instance (`http://127.0.0.1:8080`).
+- The locally hosted DVWA instance (`http://127.0.0.1:4280`).
 - Cloning the **DVWA login page** with SET's site cloner, and submitting
   **synthetic test credentials** to the clone from the VM's own browser.
 
