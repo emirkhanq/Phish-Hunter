@@ -46,13 +46,16 @@ Emirkhan & Azimbay · Cyber Attacks and Defences · P2.
 - Random Forest + Logistic Regression vs hand-written rule baseline.
 - Two models: full-feature (main) + URL+domain (drift-safe).
 
-**9. Results** — **[FILL AFTER TRAINING]**
-- Accuracy / precision / recall / F1 table; ML vs rules.
+**9. Results**
+- Gradient Boosting: **86.2%** accuracy (0.85 CV), recall 0.91.
+- Rule baseline: **59.9%** (recall 0.11) → ML clearly wins.
+- Top signals: link structure, domain age, certificate.
 - *(screenshot 07_train)*
 
-**10. Drift — does it hold a week later?** — **[FILL AFTER TRAINING]**
-- Train on older phishing snapshots, test on newest.
-- Random-split vs temporal-split numbers.
+**10. Drift — does it hold a week later?**
+- Train on older phishing snapshots, test on the newest (~3 weeks).
+- Accuracy **0.70 → 0.61**; recall stays ~0.98 but precision drops → more false
+  alarms on new phishing. Drift is real.
 
 **11. Comparison & limitations** — **[TEAM]**
 - vs reference-based detectors KnowPhish [1], Liu et al. [2] (brand matching vs

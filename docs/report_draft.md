@@ -14,13 +14,19 @@
 - **Course:** Cyber Attacks and Defences
 - **Date:** December 2026
 
-## 2. Abstract (≤150 words) — **[FILL AFTER TRAINING]**
-> One short paragraph: the problem (phishing login pages), the approach (collect
-> ~1000 phishing URLs from OpenPhish and ~1000 legitimate URLs from Tranco,
-> extract URL/HTML/domain features, train a classifier, wrap it in a CLI checker),
-> and the main result with its number (e.g. "a Random Forest reached XX% accuracy /
-> YY% recall; accuracy dropped to ZZ% on newer phishing URLs"). Write last, once the
-> metrics exist.
+## 2. Abstract (≤150 words) — draft, **[TEAM]** to refine wording
+Phishing login pages imitate trusted sites to steal credentials; they are quick to
+build and short-lived. We collected ~1000 phishing URLs from the OpenPhish feed and
+~1000 legitimate URLs from Tranco, downloaded each page safely, and extracted URL,
+HTML and domain features. A gradient-boosting classifier reached **86.2% accuracy**
+(**0.85 five-fold cross-validation**, precision 0.79, recall 0.91), far above a
+hand-written rule baseline (**59.9%**, recall 0.11). On a temporal split — training
+on older phishing URLs and testing on the newest — accuracy fell to **61.4%**,
+showing measurable drift over roughly three weeks. The most informative features
+were HTML link structure, domain age and certificate validity, not the URL string.
+We also report an earlier experiment whose ~100% accuracy was traced to data
+leakage, and discuss why content-based detection differs from reference-based
+detectors.
 
 ## 3. Introduction
 Phishing login pages steal credentials by imitating a trusted site. They are
@@ -128,15 +134,36 @@ honestly as such.
 all features and prints the phishing probability with the top contributing
 features. Tests in `tests/` cover feature extraction offline.
 
-## 8. Evaluation — **[TEAM]** + **[FILL AFTER TRAINING]**
-> Tables come from `results/own_data/` after `python -m ml.train`:
-> - `metrics.csv` — accuracy/precision/recall/F1 for Logistic Regression, Random
->   Forest, and the rule baseline (held-out 20%).
-> - `drift.csv` — random-split vs temporal-split results.
-> - `feature_importance.csv` — top features.
->
-> Report the numbers, the number of runs, and how many pages were successfully
-> fetched per class. **[TEAM]** write the interpretation.
+## 8. Evaluation
+Data actually used: 2000 URLs collected; HTML downloaded for **834** pages (350
+phishing, 484 legitimate) — phishing pages are often already dead. The drift test
+uses all 2000 URLs (URL+domain features only). Numbers are from
+`results/own_data/` (`python -m ml.train`).
+
+**Table I — Main model, held-out 20% test set**
+
+| Model | Accuracy | Precision | Recall | F1 |
+|-------|----------|-----------|--------|----|
+| Gradient Boosting | **0.862** | 0.790 | 0.914 | 0.848 |
+| Random Forest | 0.856 | 0.788 | 0.900 | 0.840 |
+| Logistic Regression | 0.808 | 0.711 | 0.914 | 0.800 |
+| Rule-based baseline | 0.599 | 0.615 | 0.114 | 0.193 |
+
+Best model 5-fold cross-validation accuracy: **0.851 ± 0.027**.
+
+**Table II — Drift (URL + domain features)**
+
+| Split | Accuracy | Precision | Recall | F1 |
+|-------|----------|-----------|--------|----|
+| Random split (no time gap) | 0.698 | 0.625 | 0.993 | 0.767 |
+| Temporal split (old→new phishing) | 0.614 | 0.491 | 0.980 | 0.654 |
+
+**Top features (Random Forest):** `links_count`, `external_links_count`,
+`external_link_ratio`, `domain_age_days`, `cert_days_to_expiry`, `has_valid_cert`.
+
+> **[TEAM]** write the interpretation of these numbers (why ML beats rules, what
+> the precision/recall trade-off means, what the drop from random to temporal split
+> says about drift).
 
 ## 9. Discussion — **[TEAM]**
 > Compare your numbers with the reference-based detectors [1][2]; discuss

@@ -1,0 +1,5 @@
+model,accuracy,precision,recall,f1
+logistic_regression,0.8084,0.7111,0.9143,0.8
+random_forest,0.8563,0.7875,0.9,0.84
+gradient_boosting,0.8623,0.7901,0.9143,0.8477
+rule_based_baseline,0.5988,0.6154,0.1143,0.1928

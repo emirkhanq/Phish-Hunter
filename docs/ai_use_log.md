@@ -19,3 +19,4 @@ explain any line of the submitted code.
 | 2026-12-21 | Emirkhan | Drafted the report skeleton with the factual sections (lab architecture, attack reproduction, countermeasure design, references); Evaluation and Discussion left for the team to write. |
 | 2026-12-21 | Emirkhan | Drafted the presentation outline (slides), with results slides left as placeholders for the team. |
 | 2026-12-21 | Emirkhan | Found a second data leak at training time (near-100% driven by URL-length artifacts of homepage-vs-deep-link sampling); dropped the contaminated length features, added gradient boosting + class balancing + cross-validation. Honest accuracy ~0.86. |
+| 2026-12-21 | Emirkhan | Completed domain enrichment, produced final metrics (gradient boosting 0.86 accuracy, 0.85 CV; rule baseline 0.60; drift 0.70->0.61), and inserted the numbers into the report draft and slides. |
