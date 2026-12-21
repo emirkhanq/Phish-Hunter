@@ -13,8 +13,10 @@ data/processed/*.csv
 # Downloaded phishing HTML (attacker-controlled; never commit)
 data/raw/html/
 
-# Trained model artifacts
+# Trained model artifacts (ignored), except the small deployed model so the
+# project runs with ML straight after `git clone`.
 models/*.joblib
+!models/phish_model.joblib
 
 # Python cache
 __pycache__/

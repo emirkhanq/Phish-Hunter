@@ -31,7 +31,8 @@ python cli.py https://example.com   # command-line checker
 
 ## Rebuild the model from scratch
 
-The dataset and the trained model are not stored in git. To reproduce them:
+The small trained model (`models/phish_model.joblib`) is included so ML works
+right after cloning; the dataset is not stored in git. To reproduce everything:
 
 ```bash
 python -m ml.collect phish --count 1000   # phishing URLs (OpenPhish)
