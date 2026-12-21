@@ -254,9 +254,13 @@ def collect_enrich():
         print("No manifest found -- run `pages` first.")
         return
 
-    socket.setdefaulttimeout(5)    # keep a slow whois/TLS query from hanging the run
+    socket.setdefaulttimeout(3)    # keep a slow whois/TLS query from hanging the run
+    # Hosts whose page never loaded are dead -- skip their TLS handshake (it would
+    # only time out). These lookups are single, lightweight requests to registrars
+    # and live hosts, not repeated scraping, so a short throttle is enough.
+    alive = {row["url"] for row in rows if row.get("fetched_ok") == "1"}
     urls = sorted({row["url"] for row in rows})
-    print(f"Enriching {len(urls)} domains (whois + TLS, ~1/sec) ...")
+    print(f"Enriching {len(urls)} domains (whois + TLS) ...")
     fields = ["url", "registered_domain", "domain_age_days", "has_whois",
               "cert_issuer", "cert_days_to_expiry", "has_valid_cert"]
 
@@ -271,9 +275,13 @@ def collect_enrich():
             registered = _EXTRACT(host).top_domain_under_public_suffix or host
             if registered not in whois_cache:
                 whois_cache[registered] = _domain_age_days(registered)
-                time.sleep(THROTTLE_SECONDS)   # throttle only real lookups
+                time.sleep(0.3)                # throttle only real whois lookups
             age, had_whois = whois_cache[registered]
-            issuer, expiry_days, has_cert = _cert_info(host)
+            if url in alive:                   # only probe TLS on hosts that responded
+                issuer, expiry_days, has_cert = _cert_info(host)
+                time.sleep(0.3)
+            else:
+                issuer, expiry_days, has_cert = "", None, 0
             writer.writerow({
                 "url": url,
                 "registered_domain": registered,
@@ -284,9 +292,8 @@ def collect_enrich():
                 "has_valid_cert": has_cert,
             })
             handle.flush()
-            if i % 50 == 0 or i == len(urls):
+            if i % 100 == 0 or i == len(urls):
                 print(f"  {i}/{len(urls)} done")
-            time.sleep(THROTTLE_SECONDS)
 
     print(f"Saved domain features to {DOMAIN_FEATURES}")
 
