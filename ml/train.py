@@ -85,6 +85,11 @@ def train_main_model():
     X_train, X_test, y_train, y_test, idx_train, idx_test = train_test_split(
         X, y, frame.index, test_size=0.2, stratify=y, random_state=RANDOM_STATE)
 
+    print(f"\nDataset (pages with HTML): {len(frame)} "
+          f"({int((y == 1).sum())} phishing, {int((y == 0).sum())} legitimate)")
+    print(f"Train: {len(y_train)}  |  Test (20%): {len(y_test)} "
+          f"({int((y_test == 1).sum())} phishing, {int((y_test == 0).sum())} legitimate)")
+
     # Candidate models. class_weight='balanced' corrects the class imbalance
     # (more legitimate than phishing pages were successfully fetched).
     candidates = {
@@ -173,8 +178,14 @@ def train_drift_test():
 
     out = pd.DataFrame([random_split, drift])
     out.to_csv(os.path.join(RESULTS, "drift.csv"), index=False)
-    print(f"\nDrift test (older phishing dates: {dates[:-1]}, newest: {newest}):")
-    print(f"  train phishing={len(old_phish)}, test phishing={len(new_phish)}")
+    print(f"\nDrift test — train on older phishing dates {list(dates[:-1])}, "
+          f"test on newest {newest}:")
+    print(f"  TRAIN set: {len(train)} rows "
+          f"({len(old_phish)} phishing, {half} legitimate)")
+    print(f"  TEST  set: {len(test)} rows "
+          f"({len(new_phish)} phishing, {len(legit_shuffled) - half} legitimate)")
+    print(f"  (random-split comparison TEST set: {len(yte)} rows, "
+          f"{int((yte == 1).sum())} phishing, {int((yte == 0).sum())} legitimate)")
     print(out.to_string(index=False))
     _leakage_warning([random_split, drift])
 
