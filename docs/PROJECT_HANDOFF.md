@@ -90,18 +90,19 @@ with first-seen dates 29 Nov / 6 Dec / 13 Dec, test on the newest (20 Dec).
 | Random split (no time gap) | 613 (300 phishing, 313 legit) | 0.690 | 0.616 | 0.973 | 0.755 |
 | Temporal split (old→new phishing) | 818 (297 phishing, 521 legit) | 0.611 | 0.483 | 0.976 | 0.646 |
 
-Note the two drift test sets have different class ratios (50% vs 36% phishing),
+Note the two drift test sets have different class ratios (49% vs 36% phishing),
 which by itself lowers precision in the temporal test — so the precision drop is
 partly a class-ratio effect, not only drift. Be honest about this in the Discussion.
 
 **Top features (Random Forest importance):** links_count, external_link_ratio,
 external_links_count, domain_age_days, cert_days_to_expiry, has_valid_cert.
 
-**Two data leaks we caught (good for Discussion):** an earlier PhiUSIIL-dataset
-experiment and a first model on this data both hit ~100% accuracy, both from
-**data leakage** — PhiUSIIL from the dataset, ours from URL-length features (an
-artefact of legitimate URLs being homepages while phishing URLs were deep links).
-Dropping those features gave an honest ~0.86.
+**Data leaks we caught (good for Discussion):** our own data had **two** leaks —
+the raw `https` scheme (legitimate URLs stored as `http://`, phishing as
+`https://`) and URL-length features (legitimate URLs were homepages, phishing were
+deep links). Both were dropped, giving an honest ~0.86. Separately, an **earlier
+experiment on the PhiUSIIL dataset** also hit ~100% from a leak inside that
+dataset — a third honesty example, kept in `old_experiments/`.
 
 **Login-page generalisation fix (important, good for Discussion):** testing the
 first honest model on *real* login pages (github.com/login, etc.) showed it wrongly
@@ -110,7 +111,7 @@ flagged ~4 of 9 as phishing — because the legitimate training data were homepa
 → phishing". We added 42 real legitimate login pages to the training data and
 retrained. Overall accuracy dipped slightly (0.862 → 0.846, the harder, more
 realistic task) but false positives on a *held-out* set of real login pages fell
-from ~44% to ~22% — the model now relies more on domain age and certificate than
+from ~44% to ~22% (4 of 9 → 2 of 9 real login pages tested) — the model now relies more on domain age and certificate than
 on link count. This is a genuine limitation we found and reduced.
 
 ---
@@ -301,7 +302,7 @@ reviewed every step; AI assistance is logged in §11.
 9. **Login-page generalisation fix.** Testing the honest model on *real* login
    pages showed it over-flagged them as phishing (the legitimate training data were
    homepages, not login pages). We added 42 real legitimate login pages and
-   retrained; false positives on held-out login pages fell from ~44% to ~22%.
+   retrained; false positives on a held-out set fell from ~44% to ~22% (4 of 9 -> 2 of 9 login pages tested).
 10. **Final results.** Gradient Boosting 0.846 accuracy (0.836 CV); rule baseline
     0.589; temporal drift split 0.611 (full numbers in §2).
 10. **Attack (scope approved first).** DVWA was run in Docker as the target; SET's
@@ -389,7 +390,9 @@ is explanation of the data, not the finished prose.*
 **The four metrics (best model, Gradient Boosting):**
 - **Accuracy 0.846** — of the 175 test pages, ~85% were labelled correctly.
 - **Precision 0.779** — of the pages the model *called phishing*, 78% really were;
-  so ~22% were false alarms (legitimate pages flagged as phishing).
+  the other ~22% were legitimate pages wrongly flagged (≈16% of the 105 legitimate
+  test pages). (Precision is the share of the *flagged* set that is wrong, not the
+  share of all legitimate pages.)
 - **Recall 0.857** — of all the *real phishing* pages, 86% were caught; ~14% slipped
   through.
 - **F1 0.816** — a single number balancing precision and recall.
@@ -441,7 +444,7 @@ is explanation of the data, not the finished prose.*
 - Sampling bias: most legitimate URLs were Tranco homepages while phishing URLs
   were login/deep-link pages. We (a) dropped the URL-length features this created
   and (b) added 42 real legitimate login pages, which cut false positives on
-  held-out login pages from ~44% to ~22% — but some residual bias may remain
+  held-out login pages (9 tested) from ~44% to ~22% — but some residual bias may remain
   (`links_count` is still a top feature).
 - whois data was missing for some domains.
 - One run per model (mitigated by 5-fold cross-validation).
