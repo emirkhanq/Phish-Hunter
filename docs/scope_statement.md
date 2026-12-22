@@ -15,7 +15,7 @@ run (scope and the dated-snapshot drift substitute both approved).
 |-----------|--------|
 | Attacker / tooling | Kali VM, Social-Engineer Toolkit (SET) |
 | Target | DVWA running in a local Docker container, bound to `127.0.0.1` |
-| VM address | `192.168.0.107/24` (see note below) |
+| VM address | `192.168.0.102/24` (see note below) |
 | OS / tools | Kali Rolling, Docker 28.5.2, Apache 2.4.68, PHP 8.4.24, Python 3.14.7 |
 
 > **Network note.** The VM currently has a bridged address on
@@ -27,7 +27,7 @@ run (scope and the dated-snapshot drift substitute both approved).
 ## In scope
 
 - The team's own Kali VM only: `127.0.0.1` and the VM's own address
-  `192.168.0.107`.
+  `192.168.0.102`.
 - The locally hosted DVWA instance (`http://127.0.0.1:4280`).
 - Cloning the **DVWA login page** with SET's site cloner, and submitting
   **synthetic test credentials** to the clone from the VM's own browser.

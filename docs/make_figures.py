@@ -118,10 +118,10 @@ def fig_topology():
     # VM boundary
     ax.add_patch(FancyBboxPatch((0.3, 0.3), 9.4, 5.4, boxstyle="round,pad=0.02,rounding_size=0.1",
                                 fc="#FFFDF5", ec="#E6B800", linewidth=2, linestyle="--"))
-    ax.text(5, 5.45, "Lab Kali VM  ·  192.168.0.107  ·  no other hosts targeted, synthetic credentials only",
+    ax.text(5, 5.45, "Lab Kali VM  ·  192.168.0.102  ·  no other hosts targeted, synthetic credentials only",
             ha="center", fontsize=9.5, color="#8A6100", weight="bold")
     _box(ax, (0.9, 3.2), 2.6, 1.3, "DVWA (target)\nDocker · 127.0.0.1:4280\nlogin.php", "#DDF5E3")
-    _box(ax, (6.5, 3.2), 2.6, 1.3, "SET (attacker)\nCredential harvester\nhttp://192.168.0.107", "#FDE1DF")
+    _box(ax, (6.5, 3.2), 2.6, 1.3, "SET (attacker)\nCredential harvester\nhttp://192.168.0.102", "#FDE1DF")
     _box(ax, (3.7, 3.2), 2.6, 1.3, "Analyst browser\nsubmits synthetic\ncredentials", "#FFE9A8")
     _box(ax, (2.2, 0.8), 5.6, 1.3,
          "Phish-Hunter defence: collector → features (URL/HTML/domain) →\nmodel → website :5000 + CLI", "#EAF2FF")

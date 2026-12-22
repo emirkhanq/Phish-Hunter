@@ -42,11 +42,11 @@ Choose these menu options in order:
 2. `2` → **Website Attack Vectors**
 3. `3` → **Credential Harvester Attack Method**
 4. `2` → **Site Cloner**
-5. *IP address for the POST back in Harvester/Tabnabbing:* `192.168.0.107`
+5. *IP address for the POST back in Harvester/Tabnabbing:* `192.168.0.102`
    (the VM's own address)
 6. *Enter the URL to clone:* `http://127.0.0.1:4280/login.php`
 
-SET now hosts a look-alike page on `http://192.168.0.107` and waits for input.
+SET now hosts a look-alike page on `http://192.168.0.102` and waits for input.
 
 📸 **03_set**: screenshot the SET terminal showing the cloner running and the
 "credential harvester is running" message (with date/time).
@@ -55,14 +55,14 @@ SET now hosts a look-alike page on `http://192.168.0.107` and waits for input.
 
 ## Step 3 — Trigger it (synthetic credentials only)
 
-In the VM browser open `http://192.168.0.107`. You should see a copy of the DVWA
+In the VM browser open `http://192.168.0.102`. You should see a copy of the DVWA
 login page. Type **fake** credentials, e.g. `testuser` / `Test123!`, and submit.
 
 SET prints the captured username/password in its terminal. These are synthetic
 and will be deleted after grading.
 
 📸 **04_original_vs_clone**: one screenshot (or two side by side) showing the real
-DVWA login (`127.0.0.1:4280/login.php`) next to the SET clone (`192.168.0.107`) —
+DVWA login (`127.0.0.1:4280/login.php`) next to the SET clone (`192.168.0.102`) —
 they should look identical.
 
 ---
@@ -72,14 +72,14 @@ they should look identical.
 Save the clone's HTML so we can describe it in the report:
 
 ```bash
-curl -s http://192.168.0.107 -o ~/evidence/clone_source.html
+curl -s http://192.168.0.102 -o ~/evidence/clone_source.html
 ```
 
 Then look for three things (Claude can help read this file and fill the table):
 
 | Signal | What to look for in the clone |
 |--------|-------------------------------|
-| **Form action** | The `<form action=...>` no longer posts to DVWA; it posts back to the attacker (SET at `192.168.0.107`). |
+| **Form action** | The `<form action=...>` no longer posts to DVWA; it posts back to the attacker (SET at `192.168.0.102`). |
 | **External resources** | CSS/JS/images still loaded from the original origin (`127.0.0.1:4280`) instead of the page's own host — a tell-tale of a clone. |
 | **Missing TLS** | The clone is served over plain `http://` with no certificate, while a real login should be `https://`. |
 

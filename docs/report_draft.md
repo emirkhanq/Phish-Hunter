@@ -67,11 +67,11 @@ All work runs inside a single **Kali Linux** virtual machine on one laptop.
 | OS | Kali GNU/Linux Rolling (aarch64) |
 | Tools | Docker 28.5.2, Social-Engineer Toolkit (SET), Apache 2.4.68, PHP 8.4.24, Python 3.14.7 |
 | Target | DVWA in a Docker container (MariaDB backend) at `http://127.0.0.1:4280` |
-| Attacker | SET credential harvester, hosting the clone at `http://192.168.0.107` |
-| VM address | `192.168.0.107/24` |
+| Attacker | SET credential harvester, hosting the clone at `http://192.168.0.102` |
+| VM address | `192.168.0.102/24` |
 
 **Scope (approved by the instructor before any attack):** only the team's own VM
-(`127.0.0.1` and `192.168.0.107`) and the local DVWA instance are in scope. No
+(`127.0.0.1` and `192.168.0.102`) and the local DVWA instance are in scope. No
 other host, the campus network, the internet, or any real account is targeted.
 The phishing feed is only *read* as a URL list; pages are fetched read-only
 (GET-only, every redirect validated, 1 request/second, no form ever submitted).
@@ -80,7 +80,7 @@ Full statement: `docs/scope_statement.md`. *Insert topology diagram here.*
 ## 6. Attack / test reproduction
 Using SET's **Credential Harvester → Site Cloner**, we cloned the DVWA login page
 (`http://127.0.0.1:4280/login.php`). SET served a look-alike at
-`http://192.168.0.107` and captured submitted (synthetic) credentials
+`http://192.168.0.102` and captured submitted (synthetic) credentials
 (`username=Emirkhan`, `password=Azimbai`), proving the harvest works.
 
 What makes the clone a phishing page (evidence: `docs/clone_analysis.md`,
