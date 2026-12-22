@@ -143,12 +143,12 @@ on link count. This is a genuine limitation we found and reduced.
    - Contrast: those match a *brand/logo*; our detector is *feature-based* and
      matches no brand — so it fails/behaves differently on brand-new look-alikes.
 5. **Lab architecture** — insert **fig_topology.png**. One isolated Kali VM
-   (192.168.0.102/24, loopback only). Tools: Docker 28.5.2, SET, Apache 2.4.68,
+   (192.168.0.106/24, loopback only). Tools: Docker 28.5.2, SET, Apache 2.4.68,
    PHP 8.4.24, Python 3.14.7. Target: DVWA in Docker at 127.0.0.1:4280. Include the
    approved scope statement (only the VM is in scope; synthetic credentials only;
    phishing feeds read-only, GET, 1 req/s). Insert screenshot **01_scope**.
 6. **Attack / test reproduction** — SET site-cloner copied the DVWA login page; SET
-   served a look-alike at http://192.168.0.102 and captured synthetic credentials.
+   served a look-alike at http://192.168.0.106 and captured synthetic credentials.
    The clone's three phishing tells: **form action** rewritten to the attacker
    (`action="index.html"` vs the real `login.php`); **external resources** hot-
    linked from the original host; **no TLS** (plain http). Insert screenshots
@@ -307,7 +307,7 @@ reviewed every step; AI assistance is logged in §11.
     0.589; temporal drift split 0.611 (full numbers in §2).
 10. **Attack (scope approved first).** DVWA was run in Docker as the target; SET's
     site cloner copied its login page; the clone was served at
-    `http://192.168.0.102` and captured synthetic credentials. The clone's phishing
+    `http://192.168.0.106` and captured synthetic credentials. The clone's phishing
     tells (form action rewritten to the attacker, external resources hot-linked, no
     TLS) were documented.
 11. **Website + deployment.** The trained model was integrated into the Flask site
